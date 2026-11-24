@@ -1,5 +1,6 @@
 import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { PROVIDER_SEND_TURN_MAX_FILE_BYTES } from "@t3tools/contracts/chatAttachment";
+import { NPM_RELEASE_LOOKUP_ENABLED, UPSTREAM_TRIAGE_ENABLED } from "@t3tools/shared/cleanBuild";
 import {
   ORCHESTRATION_PROTOCOL_VERSION,
   type ExecutionEnvironmentDescriptor,
@@ -298,13 +299,14 @@ export const make = Effect.gen(function* () {
       ignoredFileListing: true,
       ignoredFileSearch: true,
       windowsDrivePaths,
-      triage: true,
+      // juscode: triage clones upstream and files issues there; npm lookups hit upstream's package.
+      triage: UPSTREAM_TRIAGE_ENABLED,
       oneTimeSchedules: true,
       freshContext: true,
       scheduledTaskThreadModes: true,
       scheduledTaskSendMode: true,
       scheduledTaskGateScripts: true,
-      npmReleaseLookup: true,
+      npmReleaseLookup: NPM_RELEASE_LOOKUP_ENABLED,
       voiceTranscription: isSpeechPlatformSupported(hostPlatform, hostArchitecture, hostLibc),
       cloudVoiceTranscription: true,
       voicePcm16: true,

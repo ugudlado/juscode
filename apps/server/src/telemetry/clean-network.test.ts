@@ -1,0 +1,65 @@
+// juscode: proves T3 Connect and upstream's model manifest stay off whatever is configured.
+import * as NodeServices from "@effect/platform-node/NodeServices";
+import { assert, describe, it } from "@effect/vitest";
+import * as ConfigProvider from "effect/ConfigProvider";
+import * as Effect from "effect/Effect";
+import * as Exit from "effect/Exit";
+import * as Layer from "effect/Layer";
+import * as HttpClient from "effect/http/HttpClient";
+import * as HttpClientResponse from "effect/http/HttpClientResponse";
+import { vi } from "vite-plus/test";
+
+import * as ServerConfig from "../config.ts";
+import * as ServerSettings from "../serverSettings.ts";
+import * as ModelManifest from "../provider/ModelManifest.ts";
+import { makeRelayUrlConfig } from "../cloud/publicConfig.ts";
+
+const CLOUD_ENV = {
+  T3CODE_RELAY_URL: "https://relay.example.com",
+  T3CODE_CLERK_PUBLISHABLE_KEY: "pk_live_Y2xlcmsuZXhhbXBsZS5jb20k",
+  T3CODE_CLERK_CLI_OAUTH_CLIENT_ID: "client_test",
+};
+
+describe("juscode network gates", () => {
+  it("keeps T3 Connect off with every cloud setting present", async () => {
+    const saved = { ...process.env };
+    Object.assign(process.env, CLOUD_ENV);
+    try {
+      vi.resetModules();
+      const publicConfig = await import("../cloud/publicConfig.ts");
+      assert.isFalse(publicConfig.hasCloudPublicConfig);
+    } finally {
+      process.env = saved;
+    }
+  });
+
+  it.effect("accepts no relay URL, from the environment or the build", () =>
+    Effect.gen(function* () {
+      const exit = yield* Effect.exit(makeRelayUrlConfig("https://relay.example.com"));
+      assert.isTrue(Exit.isFailure(exit));
+    }).pipe(Effect.provide(ConfigProvider.layer(ConfigProvider.fromUnknown(CLOUD_ENV)))),
+  );
+
+  it.effect("never fetches upstream's model manifest, even with update checks on", () => {
+    let requests = 0;
+    const client = HttpClient.make((request) => {
+      requests += 1;
+      return Effect.succeed(HttpClientResponse.fromWeb(request, Response.json({ version: 1 })));
+    });
+    return Effect.gen(function* () {
+      const service = yield* ModelManifest.make;
+      const refreshed = yield* service.refresh;
+      assert.deepStrictEqual(refreshed, ModelManifest.BUNDLED_MODEL_MANIFEST);
+      assert.equal(requests, 0);
+    }).pipe(
+      Effect.scoped,
+      Effect.provide(
+        ServerConfig.layerTest(process.cwd(), { prefix: "juscode-model-manifest" }).pipe(
+          Layer.provideMerge(NodeServices.layer),
+          Layer.provideMerge(ServerSettings.layerTest({ enableProviderUpdateChecks: true })),
+          Layer.provideMerge(Layer.succeed(HttpClient.HttpClient, client)),
+        ),
+      ),
+    );
+  });
+});

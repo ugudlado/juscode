@@ -13,6 +13,7 @@ import {
   type TelemetryTier,
 } from "@t3tools/contracts/settings";
 
+import { RELAY_TRACING_ENABLED } from "./cleanBuild.ts";
 import { OtlpHeadersFromString, OtlpProtocol, type SignalExport } from "./observability.ts";
 
 type OtlpSignalName = "TRACES" | "METRICS" | "LOGS";
@@ -399,7 +400,9 @@ export const isRelayTracingEnabled = (
 ) =>
   Config.all(sdkFlags).pipe(
     Effect.map(
+      // juscode: relay tracing is off regardless of the environment.
       ({ t3, spec }) =>
+        RELAY_TRACING_ENABLED &&
         resolveTelemetryStatus({ env, ...telemetry }).effectiveTier !== "off" &&
         !(t3.value ?? spec.value ?? false),
     ),
