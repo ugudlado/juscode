@@ -1,4 +1,4 @@
-// t3code-clean: proves the fork sends no product analytics and reads no other tools' logins,
+// juscode: proves the fork sends no product analytics and reads no other tools' logins,
 // even when every upstream switch says yes.
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
@@ -30,7 +30,7 @@ const writeHomeFile = Effect.fn("test.writeHomeFile")(function* (
   yield* fileSystem.writeFileString(filePath, contents);
 });
 
-it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("t3code-clean", (it) => {
+it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("juscode", (it) => {
   it.effect("records and sends nothing even with telemetry turned on everywhere", () =>
     Effect.gen(function* () {
       let requests = 0;

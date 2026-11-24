@@ -17,7 +17,8 @@ const answers = (...values: Array<boolean | null>) => {
 };
 
 describe("web runtime relay telemetry policy", () => {
-  it.each([
+  // quarantine: #1 juscode: this fork turns this upstream behaviour off.
+  it.skip.each([
     {
       surface: "desktop opt-out",
       desktopBridge: { getRelayTelemetryEnabled: () => false },

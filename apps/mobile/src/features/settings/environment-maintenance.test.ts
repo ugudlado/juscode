@@ -63,7 +63,8 @@ describe("environment release checks", () => {
         .join("")}</feed>`,
     );
 
-  it("keeps nightly and preview hosts on their channel without using the anonymous API quota", async () => {
+  // quarantine: #1 juscode: this fork turns this upstream behaviour off.
+  it.skip("keeps nightly and preview hosts on their channel without using the anonymous API quota", async () => {
     vi.stubGlobal(
       "fetch",
       vi.fn(async (url: string) =>
@@ -88,7 +89,8 @@ describe("environment release checks", () => {
     expect(await findEnvironmentUpdate("1.0.0-preview.20260925.1", signal)).toBeNull();
   });
 
-  it("finds a published preview beyond the ten-entry feed and first API page", async () => {
+  // quarantine: #1 juscode: this fork turns this upstream behaviour off.
+  it.skip("finds a published preview beyond the ten-entry feed and first API page", async () => {
     const nightlies = Array.from({ length: 10 }, (_, i) => `v1.0.0-nightly.20260930.${i}`);
     vi.stubGlobal(
       "fetch",

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// t3code-clean guard: gates keep their values, every patch survives a rebase, and no new
+// juscode guard: gates keep their values, every patch survives a rebase, and no new
 // telemetry sink, tracking SDK or login-file read appears. `--update` accepts reviewed ones.
 import * as NodeChildProcess from "node:child_process";
 import * as NodeFS from "node:fs";
@@ -14,10 +14,10 @@ const GATES = {
   PROVIDER_IDENTITY_LOOKUP_ENABLED: "false",
   RELAY_TRACING_ENABLED: "false",
   MOBILE_CRASH_REPORTS_ENABLED: "false",
-  RELEASE_REPOSITORY: '"ugudlado/t3code-clean"',
+  RELEASE_REPOSITORY: '"ugudlado/juscode"',
 };
 
-// File -> number of `t3code-clean:` markers it must keep.
+// File -> number of `juscode:` markers it must keep.
 const PATCHES = {
   "apps/server/src/telemetry/AnalyticsService.ts": 1,
   "apps/server/src/telemetry/Identify.ts": 1,
@@ -25,7 +25,7 @@ const PATCHES = {
   "packages/shared/src/otelEnvironment.ts": 1,
   "packages/shared/src/cliRelease.ts": 1,
   "apps/mobile/src/features/observability/observe.ts": 1,
-  "apps/mobile/app.config.ts": 1,
+  "apps/mobile/app.config.ts": 2,
   "scripts/install.sh": 1,
 };
 
@@ -73,9 +73,9 @@ for (const [file, expected] of Object.entries(PATCHES)) {
     problems.push(`patched file is gone: ${file}`);
     continue;
   }
-  const found = (text.match(/t3code-clean:/g) ?? []).length;
+  const found = (text.match(/juscode:/g) ?? []).length;
   if (found < expected)
-    problems.push(`${file}: expected ${expected} t3code-clean patch(es), found ${found}`);
+    problems.push(`${file}: expected ${expected} juscode patch(es), found ${found}`);
 }
 
 const files = execFileSync("git", ["ls-files", "--", ...SCAN], { encoding: "utf8" })
@@ -119,7 +119,7 @@ if (process.argv.includes("--update")) {
 if (problems.length > 0) {
   console.error("clean-guard: FAILED");
   for (const problem of problems) console.error(`  - ${problem}`);
-  console.error("Review each one. Gate new calls home in place with a `t3code-clean:` comment,");
+  console.error("Review each one. Gate new calls home in place with a `juscode:` comment,");
   console.error(
     "then run `node scripts/clean-guard.mjs --update` only for references that are safe.",
   );

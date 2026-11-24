@@ -325,7 +325,7 @@ export const isRelayTracingEnabled = (env: Readonly<Record<string, string | unde
     telemetry: flag("T3CODE_TELEMETRY_ENABLED", T3CODE_TRUE, T3CODE_FALSE, String),
   }).pipe(
     Effect.map(
-      // t3code-clean: relay tracing is off regardless of the environment.
+      // juscode: relay tracing is off regardless of the environment.
       ({ telemetry, t3, spec }) =>
         RELAY_TRACING_ENABLED && telemetry.value !== false && !(t3.value ?? spec.value ?? false),
     ),

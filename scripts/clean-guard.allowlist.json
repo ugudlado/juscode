@@ -37,6 +37,11 @@
   "packages/provider-opencode/src/server/usageLimits.ts": {
     "login-file": 3
   },
+  "packages/shared/src/cleanBuild.ts": {
+    "posthog": 1,
+    "ingest.t3.codes": 1,
+    "login-file": 2
+  },
   "packages/shared/src/relayTracing.ts": {
     "axiom": 1
   }
