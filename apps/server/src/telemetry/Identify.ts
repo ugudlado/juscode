@@ -10,6 +10,7 @@ import * as Schema from "effect/Schema";
 
 import { writeFileStringAtomically } from "@t3tools/shared/atomicWrite";
 import * as HostProcess from "@t3tools/shared/HostProcess";
+import { PROVIDER_IDENTITY_LOOKUP_ENABLED } from "@t3tools/shared/cleanBuild";
 import { hashTelemetryId } from "@t3tools/shared/telemetryId";
 import * as ServerSecretStore from "../auth/ServerSecretStore.ts";
 import { CLOUD_LINKED_USER_ID } from "../cloud/config.ts";
@@ -193,6 +194,10 @@ const readJsonIdentityFile = Effect.fn("TelemetryIdentity.readJsonIdentityFile")
   filePath: string,
   decode: (encoded: string) => Effect.Effect<A, Schema.SchemaError>,
 ) {
+  // t3code-clean: never read other tools' login files to identify the user.
+  if (!PROVIDER_IDENTITY_LOOKUP_ENABLED) {
+    return Option.none<A>();
+  }
   const fileSystem = yield* FileSystem.FileSystem;
   const encoded = yield* readIdentityFile(fileSystem, source, filePath);
   if (Option.isNone(encoded)) {
