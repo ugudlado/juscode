@@ -14,6 +14,13 @@ const GATES = {
   PROVIDER_IDENTITY_LOOKUP_ENABLED: "false",
   RELAY_TRACING_ENABLED: "false",
   MOBILE_CRASH_REPORTS_ENABLED: "false",
+  CLOUD_CONNECT_ENABLED: "false",
+  DESKTOP_AUTO_UPDATE_ENABLED: "false",
+  MODEL_MANIFEST_FETCH_ENABLED: "false",
+  REMOTE_FAVICON_PROXY_ENABLED: "false",
+  SITE_FAVICONS_ENABLED: "false",
+  UPSTREAM_TRIAGE_ENABLED: "false",
+  NPM_RELEASE_LOOKUP_ENABLED: "false",
   RELEASE_REPOSITORY: '"ugudlado/juscode"',
 };
 
@@ -25,8 +32,16 @@ const PATCHES = {
   "packages/shared/src/otelEnvironment.ts": 1,
   "packages/shared/src/cliRelease.ts": 1,
   "apps/mobile/src/features/observability/observe.ts": 1,
-  "apps/mobile/app.config.ts": 2,
+  "apps/mobile/app.config.ts": 3,
   "scripts/install.sh": 1,
+  "apps/server/src/provider/ModelManifest.ts": 1,
+  "packages/shared/src/favicon.ts": 2,
+  "packages/shared/src/markdownLinks.ts": 1,
+  "apps/server/src/environment/ServerEnvironment.ts": 1,
+  "apps/server/src/cloud/publicConfig.ts": 1,
+  "apps/desktop/src/app/DesktopClerk.ts": 1,
+  "apps/mobile/src/features/cloud/CloudAuthProvider.tsx": 1,
+  "scripts/build-desktop-artifact.ts": 1,
 };
 
 const SINKS = {
@@ -37,6 +52,9 @@ const SINKS = {
   "other-sdk":
     /mixpanel|@segment\/|@amplitude\/|amplitude\.com|statsig|datadoghq|dd-trace|bugsnag|logrocket|hotjar|fullstory/gi,
   "expo-ota": /u\.expo\.dev/gi,
+  "t3-cloud": /relay\.t3\.codes|clerk\.t3\.codes/gi,
+  "favicon-proxy": /google\.com\/s2\/favicons|icons\.duckduckgo\.com|favicone\.com/gi,
+  "upstream-raw": /raw\.githubusercontent\.com\/pingdotgg/gi,
   "login-file": /\.claude\.json|auth\.json/gi,
 };
 

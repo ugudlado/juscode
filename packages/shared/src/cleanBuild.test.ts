@@ -1,4 +1,4 @@
-// juscode: relay traces stay off however the environment is set.
+// juscode: the fork's gates stay off however the environment is set.
 import { assert, describe, it } from "@effect/vitest";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
@@ -7,6 +7,8 @@ import * as HttpClient from "effect/http/HttpClient";
 import * as HttpClientResponse from "effect/http/HttpClientResponse";
 
 import * as CleanBuild from "./cleanBuild.ts";
+import { faviconUrlForOrigin, toolActivityFaviconUrl } from "./favicon.ts";
+import { classifyMarkdownImageSource } from "./markdownLinks.ts";
 import { isRelayTracingEnabled } from "./otelEnvironment.ts";
 import * as RelayTracing from "./relayTracing.ts";
 
@@ -16,6 +18,35 @@ describe("juscode gates", () => {
     assert.isFalse(CleanBuild.PROVIDER_IDENTITY_LOOKUP_ENABLED);
     assert.isFalse(CleanBuild.RELAY_TRACING_ENABLED);
     assert.isFalse(CleanBuild.MOBILE_CRASH_REPORTS_ENABLED);
+    assert.isFalse(CleanBuild.CLOUD_CONNECT_ENABLED);
+    assert.isFalse(CleanBuild.DESKTOP_AUTO_UPDATE_ENABLED);
+    assert.isFalse(CleanBuild.MODEL_MANIFEST_FETCH_ENABLED);
+    assert.isFalse(CleanBuild.REMOTE_FAVICON_PROXY_ENABLED);
+    assert.isFalse(CleanBuild.SITE_FAVICONS_ENABLED);
+    assert.isFalse(CleanBuild.UPSTREAM_TRIAGE_ENABLED);
+    assert.isFalse(CleanBuild.NPM_RELEASE_LOOKUP_ENABLED);
+  });
+
+  it("asks no third party for favicons", () => {
+    assert.isNull(faviconUrlForOrigin("https://example.com/page"));
+    assert.isNull(toolActivityFaviconUrl({ pageUrl: "https://example.com/page" }, "light"));
+    assert.isNull(
+      toolActivityFaviconUrl(
+        { pageUrl: "https://example.com", faviconUrl: "https://example.com/icon.png" },
+        "dark",
+      ),
+    );
+  });
+
+  it("loads remote markdown images only from GitHub and the tailnet", () => {
+    const tag = (src: string) => classifyMarkdownImageSource(src)._tag;
+    assert.equal(tag("https://tracker.example.com/pixel.gif"), "Blocked");
+    assert.equal(tag("//tracker.example.com/pixel.gif"), "Blocked");
+    assert.equal(tag("https://github.com.evil.example/x.png"), "Blocked");
+    assert.equal(tag("https://user-images.githubusercontent.com/1/a.png"), "Direct");
+    assert.equal(tag("https://github.com/o/r/assets/1"), "Direct");
+    assert.equal(tag("https://box.tail1234.ts.net/shot.png"), "Direct");
+    assert.equal(tag("data:image/png;base64,AAAA"), "Direct");
   });
 
   it("reports relay tracing off even when the environment asks for it", () => {

@@ -266,7 +266,8 @@ const layerService = (input: {
   );
 
 describe("ModelManifest service", () => {
-  it.effect("prefers a fetched manifest over the bundle and caches it to disk", () =>
+  // quarantine: #1 juscode: this fork turns this upstream behaviour off.
+  it.effect.skip("prefers a fetched manifest over the bundle and caches it to disk", () =>
     Effect.gen(function* () {
       const service = yield* ModelManifest.make;
       const refreshed = yield* service.refresh;
@@ -285,7 +286,8 @@ describe("ModelManifest service", () => {
     ),
   );
 
-  it.effect(
+  // quarantine: #1 juscode: this fork turns this upstream behaviour off.
+  it.effect.skip(
     "ignores older remote edits without replacing the current manifest or disk cache",
     () => {
       let remote = { ...REMOTE_MANIFEST, updatedAt: "2000-01-01T00:00:00Z" };
@@ -312,7 +314,8 @@ describe("ModelManifest service", () => {
     },
   );
 
-  it.effect("preserves the last-good remote cache when later payloads are invalid", () => {
+  // quarantine: #1 juscode: this fork turns this upstream behaviour off.
+  it.effect.skip("preserves the last-good remote cache when later payloads are invalid", () => {
     let responseIndex = 0;
     const responses = [REMOTE_CLAUDE_MANIFEST, ...INVALID_REMOTE_MANIFESTS];
 
@@ -339,7 +342,8 @@ describe("ModelManifest service", () => {
     );
   });
 
-  it.effect("refetches for an opened model picker after five minutes, not an hour", () => {
+  // quarantine: #1 juscode: this fork turns this upstream behaviour off.
+  it.effect.skip("refetches for an opened model picker after five minutes, not an hour", () => {
     let fetches = 0;
     return Effect.gen(function* () {
       const service = yield* ModelManifest.make;
