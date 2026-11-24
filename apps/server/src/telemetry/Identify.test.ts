@@ -71,7 +71,7 @@ const writeHomeFile = Effect.fn("test.writeHomeFile")(function* (
 });
 
 it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("telemetry identity", (it) => {
-  // quarantine: #1 t3code-clean: this fork turns this upstream behaviour off.
+  // quarantine: #1 juscode: this fork turns this upstream behaviour off.
   it.effect.skip("keeps the old distinct_id rule and a fixed install id as logins change", () =>
     Effect.gen(function* () {
       const config = yield* ServerConfig.ServerConfig;
@@ -162,7 +162,7 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("telemetry identi
     }).pipe(Effect.provide(layerIdentity("t3-telemetry-identify-read-", logs)));
   });
 
-  // quarantine: #1 t3code-clean: this fork turns this upstream behaviour off.
+  // quarantine: #1 juscode: this fork turns this upstream behaviour off.
   it.effect.skip("reads the Connect account and each provider account as owners", () =>
     Effect.gen(function* () {
       const config = yield* ServerConfig.ServerConfig;
@@ -236,7 +236,7 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("telemetry identi
     },
   );
 
-  // quarantine: #1 t3code-clean: this fork turns this upstream behaviour off.
+  // quarantine: #1 juscode: this fork turns this upstream behaviour off.
   it.effect.skip(
     "warns about malformed Codex auth without its tokens and keeps the other owners",
     () => {

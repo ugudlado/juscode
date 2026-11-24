@@ -387,7 +387,7 @@ describe("OtelEnvironment", () => {
 });
 
 describe("isRelayTracingEnabled", () => {
-  // quarantine: #1 t3code-clean: this fork turns this upstream behaviour off.
+  // quarantine: #1 juscode: this fork turns this upstream behaviour off.
   it.skip("defaults on and respects the T3CODE SDK override of the standard kill switch", () => {
     assert.isTrue(OtelEnvironment.isRelayTracingEnabled({}));
     assert.isFalse(OtelEnvironment.isRelayTracingEnabled({ OTEL_SDK_DISABLED: "true" }));

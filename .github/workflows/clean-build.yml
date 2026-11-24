@@ -1,4 +1,4 @@
-# t3code-clean: build the Linux server and the Android app from this fork and publish
+# juscode: build the Linux server and the Android app from this fork and publish
 # them as a GitHub release. The macOS desktop app is built locally with
 # scripts/clean-build-mac.sh (macOS runners cost ten times as many minutes).
 #
@@ -187,7 +187,7 @@ jobs:
           mkdir -p out
           "$apksigner" sign --ks "$RUNNER_TEMP/release.jks" --ks-key-alias "$KEY_ALIAS" \
             --ks-pass env:ANDROID_KEYSTORE_PASSWORD --key-pass env:ANDROID_KEY_PASSWORD \
-            --out "out/T3-Code-Clean-${VERSION}-android-arm64.apk" \
+            --out "out/JusCode-${VERSION}-android-arm64.apk" \
             apps/mobile/android/app/build/outputs/apk/release/app-release.apk
           "$apksigner" verify --print-certs out/*.apk
           rm -f "$RUNNER_TEMP/release.jks"
@@ -222,4 +222,4 @@ jobs:
           # install.sh and `t3 update` look for tag v<version> and a SHA256SUMS asset.
           gh release create "v${VERSION}" * -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
             --title "clean $sha" \
-            --notes "t3code-clean ${VERSION}, built from ${GITHUB_SHA}. Server: scripts/clean-update-server.sh. Android: install the APK. macOS: scripts/clean-build-mac.sh."
+            --notes "juscode ${VERSION}, built from ${GITHUB_SHA}. Server: scripts/clean-update-server.sh. Android: install the APK. macOS: scripts/clean-build-mac.sh."

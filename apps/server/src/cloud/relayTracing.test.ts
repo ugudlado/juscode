@@ -30,7 +30,7 @@ const tracesTo = (policy?: ManagedPolicyDocument) =>
     Effect.map(Option.isSome),
   );
 
-// quarantine: #1 t3code-clean: this fork turns this upstream behaviour off.
+// quarantine: #1 juscode: this fork turns this upstream behaviour off.
 it.effect.skip("a policy with telemetry off stops relay tracing to T3 Connect", () =>
   Effect.gen(function* () {
     assert.isTrue(yield* tracesTo());

@@ -129,7 +129,7 @@ export const make = Effect.gen(function* () {
     ManagedPolicy.deniedBy(yield* ManagedPolicy.ManagedPolicy, "telemetry") === undefined;
   // A cached PATH does not establish consent from the current login shell.
   const telemetryEnabled = Effect.suspend(() => {
-    // t3code-clean: analytics is off for good; no setting can turn it on.
+    // juscode: analytics is off for good; no setting can turn it on.
     if (!ANALYTICS_ENABLED || !telemetryConfig.enabled || !policyAllows)
       return Effect.succeed(false);
     if (!awaitingShellConsent) return Effect.succeed(true);

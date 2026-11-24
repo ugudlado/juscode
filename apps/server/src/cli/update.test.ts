@@ -52,7 +52,7 @@ const unrelatedLsof = ProcessRunner.ProcessRunner.of({
 
 afterEach(() => vi.restoreAllMocks());
 
-// quarantine: #1 t3code-clean: this fork turns this upstream behaviour off.
+// quarantine: #1 juscode: this fork turns this upstream behaviour off.
 it.effect.skip("authenticates each release page until the requested channel is found", () =>
   Effect.gen(function* () {
     const pages: string[] = [];

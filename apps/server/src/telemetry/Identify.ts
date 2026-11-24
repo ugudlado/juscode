@@ -194,7 +194,7 @@ const readJsonIdentityFile = Effect.fn("TelemetryIdentity.readJsonIdentityFile")
   filePath: string,
   decode: (encoded: string) => Effect.Effect<A, Schema.SchemaError>,
 ) {
-  // t3code-clean: never read other tools' login files to identify the user.
+  // juscode: never read other tools' login files to identify the user.
   if (!PROVIDER_IDENTITY_LOOKUP_ENABLED) {
     return Option.none<A>();
   }
