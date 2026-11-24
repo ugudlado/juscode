@@ -10,6 +10,8 @@ import * as Tracer from "effect/Tracer";
 import { HttpClient, HttpClientResponse } from "effect/http";
 import { OtlpSerialization, OtlpTracer } from "effect/observability";
 
+import { RELAY_TRACING_ENABLED } from "./cleanBuild.ts";
+
 export interface RelayClientTracingConfig {
   readonly tracesUrl: string;
   readonly tracesDataset: string;
@@ -168,7 +170,8 @@ export function layer(
   resource: RelayClientTracingResource,
   options?: { readonly isEnabled?: () => boolean },
 ): Layer.Layer<never, never, HttpClient.HttpClient> {
-  if (config === null) {
+  // juscode: relay traces never leave the machine, on any client.
+  if (config === null || !RELAY_TRACING_ENABLED) {
     return Layer.succeed(RelayClientTracer, Option.none());
   }
 
