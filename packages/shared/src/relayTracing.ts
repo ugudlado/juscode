@@ -154,7 +154,7 @@ export function layer(
   resource: RelayClientTracingResource,
   options?: { readonly isEnabled?: () => boolean },
 ): Layer.Layer<never, never, HttpClient.HttpClient> {
-  // t3code-clean: relay traces never leave the machine, on any client.
+  // juscode: relay traces never leave the machine, on any client.
   if (config === null || !RELAY_TRACING_ENABLED) {
     return Layer.succeed(RelayClientTracer, Option.none());
   }
