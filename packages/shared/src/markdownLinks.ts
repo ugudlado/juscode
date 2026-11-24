@@ -1,3 +1,4 @@
+import { isAllowedRemoteImageUrl } from "./cleanBuild.ts";
 import type { mediaKindFromPath } from "./mediaPreview.ts";
 import {
   isNetworkPath,
@@ -354,6 +355,9 @@ export function classifyMarkdownImageSource(
     return { _tag: "Blocked" };
   }
   if (DIRECT_IMAGE_SOURCE_PATTERN.test(source)) {
+    // juscode: remote images load only from allowed hosts (no tracking pixels).
+    const remote = /^(?:https?:|\/\/)/i.test(source);
+    if (remote && !isAllowedRemoteImageUrl(source)) return { _tag: "Blocked" };
     return { _tag: "Direct", uri: source };
   }
 

@@ -1,0 +1,57 @@
+{
+  "apps/mobile/app.config.ts": {
+    "axiom": 1,
+    "expo-ota": 1,
+    "t3-cloud": 3
+  },
+  "apps/server/src/provider/Drivers/ClaudeSkills.ts": {
+    "login-file": 1
+  },
+  "apps/server/src/provider/Drivers/CodexDriver.ts": {
+    "login-file": 3
+  },
+  "apps/server/src/provider/Drivers/CodexHomeLayout.ts": {
+    "login-file": 4
+  },
+  "apps/server/src/provider/ModelManifest.ts": {
+    "upstream-raw": 1
+  },
+  "apps/server/src/provider/claudeResetCredits.ts": {
+    "login-file": 2
+  },
+  "apps/server/src/telemetry/AnalyticsService.ts": {
+    "posthog": 7,
+    "ingest.t3.codes": 1
+  },
+  "apps/server/src/triage/triagePrompt.ts": {
+    "upstream-raw": 1
+  },
+  "apps/server/src/vcs/checkpointCaptureIndex.ts": {
+    "other-sdk": 2
+  },
+  "apps/web/src/components/settings/ProviderSettingsForm.tsx": {
+    "login-file": 4
+  },
+  "packages/contracts/src/settings.ts": {
+    "login-file": 2
+  },
+  "packages/issue-tracker-linear/schema/linear.graphql": {
+    "posthog": 6
+  },
+  "packages/provider-grok/src/server/usageLimits.ts": {
+    "login-file": 1
+  },
+  "packages/provider-opencode/src/server/usageLimits.ts": {
+    "login-file": 3
+  },
+  "packages/shared/src/cleanBuild.ts": {
+    "posthog": 1,
+    "ingest.t3.codes": 1
+  },
+  "packages/shared/src/favicon.ts": {
+    "favicon-proxy": 1
+  },
+  "packages/shared/src/relayTracing.ts": {
+    "axiom": 1
+  }
+}

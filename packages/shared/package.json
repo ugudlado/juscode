@@ -243,6 +243,10 @@
       "types": "./src/dpopCommon.ts",
       "import": "./src/dpopCommon.ts"
     },
+    "./cleanBuild": {
+      "types": "./src/cleanBuild.ts",
+      "import": "./src/cleanBuild.ts"
+    },
     "./telemetryId": {
       "types": "./src/telemetryId.ts",
       "import": "./src/telemetryId.ts"
