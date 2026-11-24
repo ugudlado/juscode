@@ -1,3 +1,4 @@
+import { CLOUD_CONNECT_ENABLED } from "@t3tools/shared/cleanBuild";
 import { createClerkBridge } from "@clerk/electron";
 import * as NodeURL from "node:url";
 import { storage } from "@clerk/electron/storage";
@@ -79,8 +80,9 @@ function resolveDesktopClerkFrontendApiHostname(
   }
 }
 
+// juscode: no Clerk host, so the desktop never talks to Clerk.
 export const desktopClerkFrontendApiHostname = resolveDesktopClerkFrontendApiHostname(
-  typeof __T3CODE_BUILD_CLERK_PUBLISHABLE_KEY__ === "undefined"
+  !CLOUD_CONNECT_ENABLED || typeof __T3CODE_BUILD_CLERK_PUBLISHABLE_KEY__ === "undefined"
     ? undefined
     : __T3CODE_BUILD_CLERK_PUBLISHABLE_KEY__,
 );
