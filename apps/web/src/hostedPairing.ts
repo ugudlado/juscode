@@ -1,3 +1,4 @@
+import { UPSTREAM_HOSTED_APP_ENABLED } from "@t3tools/shared/cleanBuild";
 import { DEFAULT_HOSTED_APP_URL } from "@t3tools/shared/connectAuth";
 
 import { getPairingTokenFromUrl, setPairingTokenOnUrl } from "@t3tools/shared/remote";
@@ -32,6 +33,8 @@ function originFromUrl(value: string): string | null {
 }
 
 export function isHostedStaticApp(url?: URL): boolean {
+  // juscode: the app always runs on your own server, which APP_URL may name.
+  if (!UPSTREAM_HOSTED_APP_ENABLED) return false;
   if (configuredBackendUrl()) {
     return false;
   }
