@@ -1,11 +1,15 @@
 import Constants from "expo-constants";
 import { Observe } from "expo-observe";
 
+import { MOBILE_CRASH_REPORTS_ENABLED } from "@t3tools/shared/cleanBuild";
+
 // Importing expo-observe installs its global JS error handler; reports leave only through the relay.
 const relayUrl: unknown = Constants.expoConfig?.extra?.relay?.url;
 const appVariant: unknown = Constants.expoConfig?.extra?.appVariant;
 
-export const crashReportingAvailable = typeof relayUrl === "string" && relayUrl.trim() !== "";
+// juscode: crash reports and startup timings are never dispatched.
+export const crashReportingAvailable =
+  MOBILE_CRASH_REPORTS_ENABLED && typeof relayUrl === "string" && relayUrl.trim() !== "";
 
 interface PromiseRejectionTracker {
   readonly enablePromiseRejectionTracker?: (options: {

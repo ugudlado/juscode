@@ -1,3 +1,4 @@
+import { MODEL_MANIFEST_FETCH_ENABLED } from "@t3tools/shared/cleanBuild";
 import {
   ModelCapabilities,
   TrimmedNonEmptyString,
@@ -251,6 +252,8 @@ export const make = Effect.gen(function* () {
     const settings = yield* settingsService.getSettings.pipe(
       Effect.catchCause(() => Effect.succeed(null)),
     );
+    // juscode: never fetch upstream's manifest; the bundled one ships with each build.
+    if (!MODEL_MANIFEST_FETCH_ENABLED) return manifest;
     if (settings !== null && !settings.enableProviderUpdateChecks) return manifest;
 
     lastAttemptMs = now;
