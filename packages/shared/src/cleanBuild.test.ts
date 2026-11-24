@@ -1,4 +1,4 @@
-// t3code-clean: relay traces stay off however the environment is set.
+// juscode: relay traces stay off however the environment is set.
 import { assert, describe, it } from "@effect/vitest";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
@@ -10,7 +10,7 @@ import * as CleanBuild from "./cleanBuild.ts";
 import { isRelayTracingEnabled } from "./otelEnvironment.ts";
 import * as RelayTracing from "./relayTracing.ts";
 
-describe("t3code-clean gates", () => {
+describe("juscode gates", () => {
   it("keeps every call home off", () => {
     assert.isFalse(CleanBuild.ANALYTICS_ENABLED);
     assert.isFalse(CleanBuild.PROVIDER_IDENTITY_LOOKUP_ENABLED);

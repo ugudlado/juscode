@@ -1,5 +1,5 @@
 #!/bin/sh
-# t3code-clean: install or update the server on a Linux machine from the fork's releases.
+# juscode: install or update the server on a Linux machine from the fork's releases.
 #
 #   scripts/clean-update-server.sh            newest release
 #   scripts/clean-update-server.sh v0.1.12-clean.4
@@ -10,7 +10,7 @@
 # repoints the background service at the new version if one is installed.
 set -eu
 
-repo="ugudlado/t3code-clean"
+repo="ugudlado/juscode"
 tag="${1:-$(gh release list -R "$repo" --exclude-drafts --limit 1 --json tagName -q '.[0].tagName')}"
 [ -n "$tag" ] || { echo "No release found in $repo." >&2; exit 1; }
 version="${tag#v}"

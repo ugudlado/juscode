@@ -1,5 +1,5 @@
 #!/bin/sh
-# t3code-clean: build the macOS desktop app (Apple silicon) from this checkout.
+# juscode: build the macOS desktop app (Apple silicon) from this checkout.
 #
 #   scripts/clean-build-mac.sh
 #

@@ -1,4 +1,4 @@
-# t3code-clean: keep up with upstream without letting a call home back in.
+# juscode: keep up with upstream without letting a call home back in.
 #
 # Daily: rebase the fork's patches onto upstream main, run the clean guard and the
 # clean tests, push, turn off every upstream workflow, then start a build.
@@ -51,8 +51,8 @@ jobs:
         id: rebase
         run: |
           set -euo pipefail
-          git config user.name "t3code-clean sync"
-          git config user.email "t3code-clean-sync@users.noreply.github.com"
+          git config user.name "juscode sync"
+          git config user.email "juscode-sync@users.noreply.github.com"
           git remote add upstream "$UPSTREAM"
           git fetch -q --no-tags upstream main
           if git merge-base --is-ancestor upstream/main HEAD; then
@@ -123,6 +123,6 @@ jobs:
             done
             echo
             echo "Fix it locally: rebase onto upstream/main, gate any new call home with a"
-            echo "\`t3code-clean:\` comment, run \`node scripts/clean-guard.mjs\`, then push."
+            echo "\`juscode:\` comment, run \`node scripts/clean-guard.mjs\`, then push."
           } > "$RUNNER_TEMP/issue.md"
           gh issue create -R "$GITHUB_REPOSITORY" --title "Upstream sync needs attention ($(date -u +%F))" --body-file "$RUNNER_TEMP/issue.md"

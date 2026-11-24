@@ -1,13 +1,13 @@
-# t3code-clean
+# JusCode
 
-A private fork of [T3 Code](https://github.com/pingdotgg/t3code) (MIT) with every call home
+JusCode is a private fork of [T3 Code](https://github.com/pingdotgg/t3code) (MIT) with every call home
 switched off, kept in step with upstream every day.
 
 ## What is off
 
 All gates live in [`packages/shared/src/cleanBuild.ts`](./packages/shared/src/cleanBuild.ts). Each
 is ANDed into upstream's own switch where the feature starts, so no environment variable, setting,
-managed policy or build value can turn it back on. Every patch carries a `t3code-clean:` comment.
+managed policy or build value can turn it back on. Every patch carries a `juscode:` comment.
 
 | Upstream sends                                                                           | Where                        | Patched in                                                                      |
 | ---------------------------------------------------------------------------------------- | ---------------------------- | ------------------------------------------------------------------------------- |
@@ -32,24 +32,26 @@ feedback, which is off unless you turn it on in Settings > Labs.
   survived, and fails on any new or moved reference to a telemetry SDK, an analytics or tracing
   host, or another tool's login file. Accept a reviewed, safe reference with
   `node scripts/clean-guard.mjs --update`.
-- [`clean-sync.yml`](./.github/workflows/clean-sync.yml) runs daily: rebase onto upstream, guard,
-  clean tests, push, turn off upstream's workflows, start a build. A conflict or a failed guard
-  opens an issue and pushes nothing. It needs the `SYNC_TOKEN` secret.
-- [`clean-build.yml`](./.github/workflows/clean-build.yml) builds the Linux server archive and a
-  signed Android APK and publishes them as release `v<version>`.
+- [`scripts/clean-vps-sync.sh`](./scripts/clean-vps-sync.sh) runs daily from cron on the Linux build
+  host: rebase onto upstream, guard, clean tests, push, build the linux-x64 server, publish release
+  `v<version>`, and install it there. A conflict or a failed check opens an issue and pushes nothing.
+- The GitHub workflows (`clean-sync.yml`, `clean-build.yml`) do the same in Actions. They are
+  turned off while Actions is unavailable on the account; re-enable them to move builds to CI.
 
-Tests that assert upstream's telemetry is sent are skipped with a `t3code-clean:` comment.
+Tests that assert upstream's telemetry is sent are skipped with a `quarantine: #1 juscode:` comment.
 `apps/server/src/telemetry/clean.test.ts` and `packages/shared/src/cleanBuild.test.ts` prove
 nothing is sent even when every switch says yes.
 
 ## Install
 
-- **Linux server:** `scripts/clean-update-server.sh` (needs `gh` with access to this repo). It
-  installs the newest release and repoints the `t3 service` at it. Use it for updates too; the
-  in-app "Update server" button cannot reach a private repo.
-- **Android:** download the APK from the newest release and install it. It uses upstream's package
-  name, so uninstall the Play Store T3 Code first. Updates: install the next APK over it (same
-  signing key).
+- **Linux server:** `scripts/clean-update-server.sh` (needs `gh` with access to this repo) installs
+  the newest release and repoints the `t3 service` at it. Use it for updates too; the in-app
+  "Update server" button cannot reach a private repo.
+- **Android:** `scripts/clean-build-android.sh --upload --send <tailscale-device>` builds and signs
+  the APK, attaches it to the newest release and sends it to the phone with Taildrop. The app is
+  called JusCode (`com.ugudlado.juscode`), so it installs beside the Play Store T3 Code. Install
+  later builds over it; they are signed with the same key (`~/.config/juscode`, password in the
+  Keychain as `juscode-android-keystore`). Back that key up: losing it means uninstalling to update.
 - **macOS:** `scripts/clean-build-mac.sh`, then copy the app from the DMG to /Applications and run
   `xattr -dr com.apple.quarantine "/Applications/T3 Code.app"`. It replaces the Homebrew cask app and
   keeps your threads (both use `~/.t3`). Uninstall the cask so Homebrew does not reinstall upstream.
@@ -57,5 +59,5 @@ nothing is sent even when every switch says yes.
 ## Working on the fork
 
 `main` is upstream plus the fork's commits on top, rebased daily. To change a gate or add one, edit
-`cleanBuild.ts`, gate the feature at its entry point with a `t3code-clean:` comment, add the file to
+`cleanBuild.ts`, gate the feature at its entry point with a `juscode:` comment, add the file to
 `PATCHES` in `clean-guard.mjs`, and add a test to one of the clean test files.
