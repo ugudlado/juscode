@@ -21,9 +21,11 @@ patch="${base##*.}"
 version="${base%.*}.$((patch + 1))-clean.local$(date +%Y%m%d%H%M)"
 
 # update-release-package-versions edits package.json files; put them back afterwards.
-trap 'git checkout -q -- "*package.json"' EXIT
+# juscode-brand.mjs renames T3 Code to JusCode and swaps in the JC icons for this build only.
+trap 'run node scripts/juscode-brand.mjs restore; git checkout -q -- "*package.json"' EXIT
 
 run pnpm install --frozen-lockfile
+run node scripts/juscode-brand.mjs apply
 run node scripts/update-release-package-versions.ts "$version"
 run pnpm exec vp run build:desktop:bundle
 cargo build --locked --release --manifest-path native/resource-monitor/Cargo.toml --target aarch64-apple-darwin

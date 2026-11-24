@@ -26,6 +26,9 @@ export ANDROID_HOME
 
 node scripts/clean-guard.mjs
 run pnpm install --frozen-lockfile
+# Renames T3 Code to JusCode and swaps in the JC icons for this build only.
+trap 'run node scripts/juscode-brand.mjs restore' EXIT
+run node scripts/juscode-brand.mjs apply
 (
   cd apps/mobile
   APP_VARIANT=production EXPO_NO_GIT_STATUS=1 run ./node_modules/.bin/expo prebuild --clean --platform android
