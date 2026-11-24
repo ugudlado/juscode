@@ -52,7 +52,8 @@ const unrelatedLsof = ProcessRunner.ProcessRunner.of({
 
 afterEach(() => vi.restoreAllMocks());
 
-it.effect("authenticates each release page until the requested channel is found", () =>
+// quarantine: #1 t3code-clean: this fork turns this upstream behaviour off.
+it.effect.skip("authenticates each release page until the requested channel is found", () =>
   Effect.gen(function* () {
     const pages: string[] = [];
     const httpClient = HttpClient.make((request) => {

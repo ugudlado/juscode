@@ -177,7 +177,8 @@ const sendFor = (
   });
 
 it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("AnalyticsService test", (it) => {
-  it.effect("waits for desktop shell consent and honors a late telemetry opt-out", () =>
+  // quarantine: #1 t3code-clean: this fork turns this upstream behaviour off.
+  it.effect.skip("waits for desktop shell consent and honors a late telemetry opt-out", () =>
     Effect.gen(function* () {
       const env: NodeJS.ProcessEnv = { T3CODE_DESKTOP_SHELL_DISCOVERY_PENDING: "1" };
       const batches = yield* sendFor(
@@ -203,7 +204,8 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("AnalyticsService
     }),
   );
 
-  it.effect("client owner reports cannot use up the server's owner cap", () =>
+  // quarantine: #1 t3code-clean: this fork turns this upstream behaviour off.
+  it.effect.skip("client owner reports cannot use up the server's owner cap", () =>
     Effect.gen(function* () {
       const batches = yield* sendFor(
         10,
@@ -229,7 +231,8 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("AnalyticsService
     }),
   );
 
-  it.effect("keeps a failed batch through a 20-minute outage and sends it once after", () =>
+  // quarantine: #1 t3code-clean: this fork turns this upstream behaviour off.
+  it.effect.skip("keeps a failed batch through a 20-minute outage and sends it once after", () =>
     Effect.gen(function* () {
       const ingest = failingFor(20);
       const batches = yield* sendFor(40, ingest.respond);
@@ -242,7 +245,8 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("AnalyticsService
     }),
   );
 
-  it.effect("drops a batch that keeps failing for 30 minutes", () =>
+  // quarantine: #1 t3code-clean: this fork turns this upstream behaviour off.
+  it.effect.skip("drops a batch that keeps failing for 30 minutes", () =>
     Effect.gen(function* () {
       const ingest = failingFor(Infinity);
       yield* sendFor(60, ingest.respond);
@@ -252,7 +256,8 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("AnalyticsService
     }),
   );
 
-  it.effect(
+  // quarantine: #1 t3code-clean: this fork turns this upstream behaviour off.
+  it.effect.skip(
     "sends nothing when a managed policy turns telemetry off, despite the environment",
     () =>
       Effect.gen(function* () {
@@ -270,7 +275,8 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("AnalyticsService
       }),
   );
 
-  it.effect("drops a batch the endpoint rejects without sending it again", () =>
+  // quarantine: #1 t3code-clean: this fork turns this upstream behaviour off.
+  it.effect.skip("drops a batch the endpoint rejects without sending it again", () =>
     Effect.gen(function* () {
       const batches = yield* sendFor(10, respondWithStatus(400));
       assert.equal(batches.length, 1);
@@ -292,7 +298,8 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("AnalyticsService
     }),
   );
 
-  it.effect("flush drains all buffered events across multiple batches", () =>
+  // quarantine: #1 t3code-clean: this fork turns this upstream behaviour off.
+  it.effect.skip("flush drains all buffered events across multiple batches", () =>
     Effect.gen(function* () {
       const capturedRequests: Array<RecordedBatchRequest> = [];
       const layerServerConfig = ServerConfig.ServerConfig.layerTest(process.cwd(), {
