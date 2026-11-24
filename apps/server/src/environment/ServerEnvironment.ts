@@ -1,3 +1,4 @@
+import { NPM_RELEASE_LOOKUP_ENABLED, UPSTREAM_TRIAGE_ENABLED } from "@t3tools/shared/cleanBuild";
 import {
   EnvironmentId,
   ORCHESTRATION_PROTOCOL_VERSION,
@@ -294,13 +295,14 @@ export const make = Effect.gen(function* () {
       ignoredFileListing: true,
       ignoredFileSearch: true,
       windowsDrivePaths,
-      triage: true,
+      // juscode: triage clones upstream and files issues there; npm lookups hit upstream's package.
+      triage: UPSTREAM_TRIAGE_ENABLED,
       oneTimeSchedules: true,
       freshContext: true,
       scheduledTaskThreadModes: true,
       scheduledTaskSendMode: true,
       scheduledTaskGateScripts: true,
-      npmReleaseLookup: true,
+      npmReleaseLookup: NPM_RELEASE_LOOKUP_ENABLED,
       voiceTranscription: isSpeechPlatformSupported(hostPlatform, hostArchitecture, hostLibc),
       cloudVoiceTranscription: true,
       voicePcm16: true,

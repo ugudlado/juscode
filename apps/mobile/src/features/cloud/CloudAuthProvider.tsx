@@ -1,3 +1,4 @@
+import { CLOUD_CONNECT_ENABLED } from "@t3tools/shared/cleanBuild";
 import { ClerkProvider, getClerkInstance } from "@clerk/expo";
 import { resourceCache } from "@clerk/expo/resource-cache";
 import { tokenCache } from "@clerk/expo/token-cache";
@@ -8,7 +9,9 @@ import { resolveCloudPublicConfig } from "./publicConfig";
 
 const cloudConfig = resolveCloudPublicConfig();
 // Build-time constant: null when this build has no cloud config.
-const publishableKey = cloudConfig.relay.url ? cloudConfig.clerk.publishableKey : null;
+// juscode: T3 Connect is off, so mobile never loads Clerk.
+const publishableKey =
+  CLOUD_CONNECT_ENABLED && cloudConfig.relay.url ? cloudConfig.clerk.publishableKey : null;
 
 if (publishableKey) {
   // The same native singleton ClerkProvider renders with, so the service

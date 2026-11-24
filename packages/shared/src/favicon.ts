@@ -1,3 +1,4 @@
+import { REMOTE_FAVICON_PROXY_ENABLED, SITE_FAVICONS_ENABLED } from "./cleanBuild.ts";
 import { isPublicFaviconHost } from "./hostClassification.ts";
 
 function faviconUrlForPage(rawUrl: string | null | undefined, _size = 32): string | null {
@@ -56,6 +57,8 @@ export function toolActivityFaviconUrl(
   appearance: "light" | "dark",
   size = 32,
 ): string | null {
+  // juscode: no request to each site the agent visited.
+  if (!SITE_FAVICONS_ENABLED) return null;
   if (appearance === "dark") {
     return (
       explicitFaviconUrl(icon.faviconUrlDark) ??
@@ -72,7 +75,8 @@ export function toolActivityFaviconUrl(
 }
 
 export function faviconUrlForOrigin(rawUrl: string | null | undefined, size = 32): string | null {
-  if (!rawUrl) return null;
+  // juscode: Google's favicon proxy would see every linked domain.
+  if (!rawUrl || !REMOTE_FAVICON_PROXY_ENABLED) return null;
   try {
     const url = new URL(rawUrl);
     if (!url.hostname) return null;
