@@ -1,3 +1,4 @@
+import { UPSTREAM_HOSTED_APP_ENABLED } from "@t3tools/shared/cleanBuild";
 import { buildHostedPairingUrl } from "../../hostedPairing";
 import { setPairingTokenOnUrl } from "@t3tools/shared/remote";
 
@@ -8,6 +9,8 @@ export function resolveDesktopPairingUrl(endpointUrl: string, credential: string
 }
 
 export function resolveHostedPairingUrl(endpointUrl: string, credential: string): string | null {
+  // juscode: pair through your own server's /pair page, never upstream's hosted app.
+  if (!UPSTREAM_HOSTED_APP_ENABLED) return null;
   const url = new URL(endpointUrl);
   if (url.protocol !== "https:") {
     return null;
