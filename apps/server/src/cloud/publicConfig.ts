@@ -1,3 +1,4 @@
+import { CLOUD_CONNECT_ENABLED } from "@t3tools/shared/cleanBuild";
 import {
   connectLoopbackRedirectUri,
   CONNECT_OAUTH_SCOPES,
@@ -29,7 +30,8 @@ const CLOUD_CLI_OAUTH_LOOPBACK_PORT = 34338;
 const CLOUD_CLI_OAUTH_SCOPES = CONNECT_OAUTH_SCOPES;
 
 function validateRelayUrl(value: string) {
-  const relayUrl = normalizeSecureRelayUrl(value);
+  // juscode: no relay URL is ever valid, so T3 Connect cannot start.
+  const relayUrl = CLOUD_CONNECT_ENABLED ? normalizeSecureRelayUrl(value) : null;
   return relayUrl === null
     ? Effect.fail(
         new Config.ConfigError(

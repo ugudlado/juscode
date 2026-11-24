@@ -1,4 +1,5 @@
 // T3 ingest retains events and deduplicates retries by UUID.
+import { ANALYTICS_ENABLED } from "@t3tools/shared/cleanBuild";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import { resolveTelemetryStatus } from "@t3tools/shared/otelEnvironment";
 import { hashTelemetryId } from "@t3tools/shared/telemetryId";
@@ -234,6 +235,8 @@ export const make = Effect.gen(function* () {
       ),
   });
   const resolveStatus = (configuredTier: TelemetryTier | undefined): ServerTelemetryStatus => {
+    // juscode: analytics is off for good; no setting can turn it on.
+    if (!ANALYTICS_ENABLED) return { effectiveTier: "off", configuredTier: "off", lockedBy: "environment" };
     const status = resolveTelemetryStatus({ env: hostEnvironment, configuredTier, deniedByPolicy });
     // A cached PATH does not establish consent from the current login shell.
     return hostEnvironment.T3CODE_DESKTOP_SHELL_DISCOVERY_PENDING === "1" &&

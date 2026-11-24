@@ -24,6 +24,7 @@ import type { AuthSessionId, EnvironmentId } from "@t3tools/contracts/baseSchema
 import type { AdvertisedEndpoint } from "@t3tools/contracts/remoteAccess";
 import type { ServerDirectEndpoint } from "@t3tools/contracts/server";
 import { createAdvertisedEndpoint } from "@t3tools/shared/advertisedEndpoint";
+import { UPSTREAM_HOSTED_APP_ENABLED } from "@t3tools/shared/cleanBuild";
 import { isLocalLoopbackHost, isWildcardHost } from "@t3tools/shared/hostClassification";
 import { setPairingTokenOnUrl } from "@t3tools/shared/remote";
 import { parseUrl } from "@t3tools/shared/url";
@@ -467,7 +468,9 @@ export function resolveHostedPairingUrl(
   endpointUrl: string,
   credential: string,
   hostedAppUrl: string,
-): string | null {
+: string | null {
+  // juscode: pair through your own server's /pair page, never upstream's hosted app.
+  if (!UPSTREAM_HOSTED_APP_ENABLED) return null;
   if (new URL(endpointUrl).protocol !== "https:") {
     return null;
   }
