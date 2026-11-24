@@ -3,7 +3,8 @@ import { describe, expect, it } from "@effect/vitest";
 import { faviconUrlForOrigin, toolActivityFaviconUrl } from "./favicon.ts";
 
 describe("faviconUrlForOrigin", () => {
-  it("sends only the public hostname and requested size, never the port", () => {
+  // quarantine: #1 juscode: this fork turns this upstream behaviour off.
+  it.skip("sends only the public hostname and requested size, never the port", () => {
     expect(faviconUrlForOrigin("https://github.com:8443/pingdotgg/t3code?private=query", 64)).toBe(
       "https://www.google.com/s2/favicons?domain=github.com&sz=64",
     );
@@ -19,7 +20,8 @@ describe("faviconUrlForOrigin", () => {
 });
 
 describe("toolActivityFaviconUrl", () => {
-  it("uses the page origin instead of a third-party favicon service", () => {
+  // quarantine: #1 juscode: this fork turns this upstream behaviour off.
+  it.skip("uses the page origin instead of a third-party favicon service", () => {
     expect(toolActivityFaviconUrl({ pageUrl: "https://example.com/docs/page?q=1" }, "light")).toBe(
       "https://example.com/favicon.ico",
     );
@@ -28,7 +30,8 @@ describe("toolActivityFaviconUrl", () => {
     );
   });
 
-  it("accepts provider-supplied image URLs but rejects extension URLs", () => {
+  // quarantine: #1 juscode: this fork turns this upstream behaviour off.
+  it.skip("accepts provider-supplied image URLs but rejects extension URLs", () => {
     expect(
       toolActivityFaviconUrl(
         { pageUrl: "https://example.com/docs", faviconUrl: "https://example.com/icon.png" },

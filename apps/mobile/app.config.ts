@@ -316,10 +316,11 @@ const config: ExpoConfig = {
     predictiveBackGestureEnabled: true,
     // expo-sensors declares this for its pedometer, which the app does not use.
     blockedPermissions: ["android.permission.ACTIVITY_RECOGNITION"],
+    // juscode: no app.t3.codes link verification, which Android fetches from upstream at install.
     intentFilters: [
       {
         action: "VIEW",
-        autoVerify: true,
+        autoVerify: false,
         data: [{ scheme: "https", host: HOSTED_APP_HOST, pathPrefix: "/threads/" }],
         category: ["BROWSABLE", "DEFAULT"],
       },
