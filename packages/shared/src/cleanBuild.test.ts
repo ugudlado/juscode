@@ -28,33 +28,28 @@ describe("juscode gates", () => {
     );
   });
 
-  it.effect("builds no relay tracer even with an exporter configured", () =>
-    Effect.gen(function* () {
-      let requests = 0;
-      const client = HttpClient.make((request) => {
-        requests += 1;
-        return Effect.succeed(
-          HttpClientResponse.fromWeb(request, new Response(null, { status: 200 })),
-        );
-      });
-      const tracer = yield* Effect.gen(function* () {
-        return yield* RelayTracing.RelayClientTracer;
-      }).pipe(
-        Effect.provide(
-          RelayTracing.layer(
-            { tracesUrl: "http://localhost/v1/traces", tracesDataset: "d", tracesToken: "t" },
-            {
-              serviceName: "test",
-              serviceVersion: "0",
-              serviceInstanceId: "i",
-              runtime: "node",
-              client: "web",
-            },
-          ).pipe(Layer.provide(Layer.succeed(HttpClient.HttpClient, client))),
-        ),
+  it.effect("builds no relay tracer even with an exporter configured", () => {
+    let requests = 0;
+    const client = HttpClient.make((request) => {
+      requests += 1;
+      return Effect.succeed(
+        HttpClientResponse.fromWeb(request, new Response(null, { status: 200 })),
       );
+    });
+    const relayLayer = RelayTracing.layer(
+      { tracesUrl: "http://localhost/v1/traces", tracesDataset: "d", tracesToken: "t" },
+      {
+        serviceName: "test",
+        serviceVersion: "0",
+        serviceInstanceId: "i",
+        runtime: "node",
+        client: "web",
+      },
+    ).pipe(Layer.provide(Layer.succeed(HttpClient.HttpClient, client)));
+    return Effect.gen(function* () {
+      const tracer = yield* RelayTracing.RelayClientTracer;
       assert.isTrue(Option.isNone(tracer));
       assert.equal(requests, 0);
-    }),
-  );
+    }).pipe(Effect.provide(relayLayer));
+  });
 });
