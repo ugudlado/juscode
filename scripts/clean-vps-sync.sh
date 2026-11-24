@@ -12,6 +12,15 @@ run() { mise x "node@${node_version}" "pnpm@${pnpm_version}" rust@stable -- "$@"
 work="$(mktemp -d)"
 trap 'rm -rf "$work"; git checkout -q -- "*package.json" 2>/dev/null || true' EXIT
 
+# install.sh expects HTTP status codes, so serve the local mirror over loopback HTTP.
+serve_mirror() {
+  port="$(python3 -c 'import socket; s = socket.socket(); s.bind(("127.0.0.1", 0)); print(s.getsockname()[1])')"
+  python3 -m http.server "$port" --bind 127.0.0.1 --directory "$1" >/dev/null 2>&1 &
+  mirror_pid=$!
+  sleep 1
+  base_url="http://127.0.0.1:${port}"
+}
+
 fail() {
   echo "juscode sync failed: $1" >&2
   {
@@ -72,7 +81,9 @@ gh release create "v${version}" "$work"/out/*.tar.gz "$work/out/SHA256SUMS" -R "
 
 mkdir -p "$work/mirror/v${version}"
 cp "$work"/out/*.tar.gz "$work/out/SHA256SUMS" "$work/mirror/v${version}/"
-T3CODE_RELEASE_BASE_URL="file://$work/mirror" T3CODE_VERSION="$version" sh scripts/install.sh
+serve_mirror "$work/mirror"
+T3CODE_RELEASE_BASE_URL="$base_url" T3CODE_VERSION="$version" sh scripts/install.sh
+kill "$mirror_pid" 2>/dev/null || true
 t3="$HOME/.local/bin/t3"
 if systemctl --user cat t3code.service >/dev/null 2>&1; then
   "$t3" service install

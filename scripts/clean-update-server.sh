@@ -20,13 +20,24 @@ case "$(uname -m)" in
   *) echo "Only linux-x64 is built for now (this machine is $(uname -m))." >&2; exit 1 ;;
 esac
 
+# install.sh expects HTTP status codes, so serve the local mirror over loopback HTTP.
+serve_mirror() {
+  port="$(python3 -c 'import socket; s = socket.socket(); s.bind(("127.0.0.1", 0)); print(s.getsockname()[1])')"
+  python3 -m http.server "$port" --bind 127.0.0.1 --directory "$1" >/dev/null 2>&1 &
+  mirror_pid=$!
+  sleep 1
+  base_url="http://127.0.0.1:${port}"
+}
+
 mirror="$(mktemp -d)"
-trap 'rm -rf "$mirror"' EXIT
+trap 'kill "${mirror_pid:-}" 2>/dev/null; rm -rf "$mirror"' EXIT
 mkdir -p "$mirror/$tag"
 gh release download "$tag" -R "$repo" -D "$mirror/$tag" -p "t3-*-linux-${arch}.tar.gz" -p SHA256SUMS
 gh api "repos/$repo/contents/scripts/install.sh?ref=$tag" -H "Accept: application/vnd.github.raw" > "$mirror/install.sh"
 
-T3CODE_RELEASE_BASE_URL="file://$mirror" T3CODE_VERSION="$version" sh "$mirror/install.sh"
+serve_mirror "$mirror"
+T3CODE_RELEASE_BASE_URL="$base_url" T3CODE_VERSION="$version" sh "$mirror/install.sh"
+kill "$mirror_pid" 2>/dev/null || true
 
 t3="${T3CODE_INSTALL_BIN_DIR:-$HOME/.local/bin}/t3"
 if systemctl --user cat t3code.service >/dev/null 2>&1; then
