@@ -80,9 +80,9 @@ fi
 # Only the fork's own tests: upstream's tests of the behaviour the fork turns off fail by design.
 run pnpm exec vp test run apps/server/src/telemetry/clean apps/server/src/telemetry/clean-network \
   packages/shared/src/cleanBuild apps/web/src/components/settings/pairingUrls.juscode > "$work/tests.txt" 2>&1 || fail "clean tests"
-# The rename must still find every anchor upstream had.
-{ run node scripts/juscode-brand.mjs apply --strict && run node scripts/juscode-brand.mjs restore; } \
-  > "$work/brand.txt" 2>&1 || fail "JusCode rename"
+# The rename must still find every anchor upstream had. It stays applied for the build below
+# (a push sends commits, not the working tree); the EXIT trap restores it.
+run node scripts/juscode-brand.mjs apply --strict > "$work/brand.txt" 2>&1 || fail "JusCode rename"
 
 [ "$(git rev-parse HEAD)" = "$before" ] || git push -q --force-with-lease="main:${before}" origin HEAD:main
 
@@ -90,7 +90,6 @@ base="$(sed -nE 's/.*"version": "([0-9]+\.[0-9]+\.[0-9]+).*/\1/p' apps/server/pa
 version="${base%.*}.$((${base##*.} + 1))-clean.$(date -u +%Y%m%d%H%M)"
 sha="$(git rev-parse HEAD)"
 {
-  run node scripts/juscode-brand.mjs apply --strict
   run node scripts/update-release-package-versions.ts "$version"
   run pnpm exec vp run build:desktop:bundle
   run cargo build --locked --release --manifest-path native/resource-monitor/Cargo.toml
