@@ -18,18 +18,36 @@ managed policy or build value can turn it back on. Every patch carries a `juscod
 | Over-the-air JS from upstream's Expo project                                             | mobile                       | `apps/mobile/app.config.ts`                                                     |
 | Upstream releases through `t3 update` and the installer                                  | server, installer            | `packages/shared/src/cliRelease.ts`, `scripts/install.sh`                       |
 
-The builds also leave out T3 Connect (they carry no Clerk or relay settings), and the desktop app
-has no update feed. Connect clients over the LAN or Tailscale.
+Also gated off:
 
-Still on, as upstream has them: calls you start yourself or that go to services you configured.
-That covers the agents and their own vendors, provider usage lookups with your own sign-in, git
-hosts and issue trackers, the model manifest and LiteLLM price table from GitHub, and agent
-feedback, which is off unless you turn it on in Settings > Labs.
+- **T3 Connect** (relay at `*.t3.codes`, Clerk sign-in, push through the relay), even if a relay
+  URL or Clerk key is set at build or run time. Connect clients over the LAN or Tailscale.
+- **Desktop auto-update**: builds carry no update feed.
+- **Upstream's model manifest** from `raw.githubusercontent.com/pingdotgg`; the copy bundled with
+  each build is used. Delete `model-manifest.json` in the T3 state dir once if an older build cached one.
+- **Favicons**: no Google favicon proxy and no `/favicon.ico` fetch from each site an agent visited.
+- **Remote images in chat and PR markdown** load only from GitHub and the tailnet (`*.ts.net`),
+  so a link in agent output cannot act as a tracking pixel.
+- **Triage and npm release lookups**, which go to upstream's repo and npm package. The in-app entry
+  is hidden; `t3 triage` still runs if you type it.
+- **Android app links** for `app.t3.codes`, which Android would verify against upstream at install.
+
+Still on: the agents and their own vendors (OpenAI, Anthropic, Google, Cursor, OpenCode and so on),
+provider usage lookups with your own sign-in, GitHub, GitLab and Linear, the npm registry when an
+agent CLI is installed or updated, the LiteLLM price table on GitHub for the Usage page, and things
+you start yourself (theme search on open-vsx, speech-model downloads from Hugging Face). Agent
+feedback stays off unless you turn it on in Settings > Labs.
 
 ## Keeping it clean
 
-- **Name:** the desktop app, web app and Android app are called JusCode. The `t3` command, the
-  `t3code://` link scheme and the macOS bundle id stay upstream's so data, links and permissions carry over.
+- **Name and logo:** [`scripts/juscode-brand.mjs`](./scripts/juscode-brand.mjs) runs in every
+  build script just before building. It replaces "T3 Code" with "JusCode" in shipped text, swaps
+  the T3 mark for JC, copies the icons from `branding/juscode/files`, and re-keys the translation
+  catalogs so other languages still match. It undoes all of this afterwards, so the source stays
+  upstream's and daily rebases do not conflict. Redraw the icons with `branding/juscode/render.sh`
+  (Montserrat Bold glyphs in `branding/juscode/src`). The `t3` command, the `t3code://` link
+  scheme, the macOS bundle id and the data folders stay upstream's so data, links and permissions
+  carry over.
 - [`scripts/clean-guard.mjs`](./scripts/clean-guard.mjs) checks the gates, checks that every patch
   survived, and fails on any new or moved reference to a telemetry SDK, an analytics or tracing
   host, or another tool's login file. Accept a reviewed, safe reference with

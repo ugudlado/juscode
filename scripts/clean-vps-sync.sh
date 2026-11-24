@@ -10,7 +10,7 @@ node_version="$(sed -nE 's/.*"node": "([^"]+)".*/\1/p' package.json | head -n1)"
 pnpm_version="$(sed -nE 's/.*"packageManager": "pnpm@([^"]+)".*/\1/p' package.json)"
 run() { mise x "node@${node_version}" "pnpm@${pnpm_version}" rust@stable -- "$@"; }
 work="$(mktemp -d)"
-trap 'rm -rf "$work"; git checkout -q -- "*package.json" 2>/dev/null || true' EXIT
+trap 'rm -rf "$work"; run node scripts/juscode-brand.mjs restore >/dev/null 2>&1 || true; git checkout -q -- "*package.json" 2>/dev/null || true' EXIT
 
 # install.sh expects HTTP status codes, so serve the local mirror over loopback HTTP.
 serve_mirror() {
@@ -62,6 +62,7 @@ base="$(sed -nE 's/.*"version": "([0-9]+\.[0-9]+\.[0-9]+).*/\1/p' apps/server/pa
 version="${base%.*}.$((${base##*.} + 1))-clean.$(date -u +%Y%m%d%H%M)"
 sha="$(git rev-parse HEAD)"
 {
+  run node scripts/juscode-brand.mjs apply
   run node scripts/update-release-package-versions.ts "$version"
   run pnpm exec vp run build:desktop:bundle
   run cargo build --locked --release --manifest-path native/resource-monitor/Cargo.toml

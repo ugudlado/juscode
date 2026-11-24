@@ -51,3 +51,6 @@ node_modules/
 .pnpm-store/
 
 /packages/ssh/.ssh-launcher-test-*/
+
+# juscode: marker left while scripts/juscode-brand.mjs has rebranded the tree
+.juscode-brand-applied

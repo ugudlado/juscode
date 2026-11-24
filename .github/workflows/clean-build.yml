@@ -73,6 +73,7 @@ jobs:
         with:
           install-args: --filter=t3... --filter=@t3tools/web... --filter=@t3tools/desktop... --filter=@t3tools/scripts...
       - run: node scripts/clean-guard.mjs
+      - run: node scripts/juscode-brand.mjs apply
       - run: node scripts/update-release-package-versions.ts "$VERSION"
       - run: vp run build:desktop:bundle
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
@@ -156,6 +157,7 @@ jobs:
             ~/.gradle/wrapper
           key: gradle-${{ hashFiles('pnpm-lock.yaml') }}
           restore-keys: gradle-
+      - run: node scripts/juscode-brand.mjs apply
       - name: Generate native project
         working-directory: apps/mobile
         env:
