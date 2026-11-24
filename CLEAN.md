@@ -28,6 +28,8 @@ feedback, which is off unless you turn it on in Settings > Labs.
 
 ## Keeping it clean
 
+- **Name:** the desktop app, web app and Android app are called JusCode. The `t3` command, the
+  `t3code://` link scheme and the macOS bundle id stay upstream's so data, links and permissions carry over.
 - [`scripts/clean-guard.mjs`](./scripts/clean-guard.mjs) checks the gates, checks that every patch
   survived, and fails on any new or moved reference to a telemetry SDK, an analytics or tracing
   host, or another tool's login file. Accept a reviewed, safe reference with
@@ -53,8 +55,9 @@ nothing is sent even when every switch says yes.
   later builds over it; they are signed with the same key (`~/.config/juscode`, password in the
   Keychain as `juscode-android-keystore`). Back that key up: losing it means uninstalling to update.
 - **macOS:** `scripts/clean-build-mac.sh`, then copy the app from the DMG to /Applications and run
-  `xattr -dr com.apple.quarantine "/Applications/T3 Code.app"`. It replaces the Homebrew cask app and
-  keeps your threads (both use `~/.t3`). Uninstall the cask so Homebrew does not reinstall upstream.
+  `xattr -dr com.apple.quarantine /Applications/JusCode.app`. It replaces the Homebrew cask app
+  (T3 Code (Beta).app; same bundle id, so delete that one) and keeps your threads (both use `~/.t3`).
+  Uninstall the cask so Homebrew does not reinstall upstream.
 
 ## Working on the fork
 
