@@ -28,6 +28,7 @@ describe("juscode gates", () => {
     assert.isFalse(CleanBuild.SITE_FAVICONS_ENABLED);
     assert.isFalse(CleanBuild.UPSTREAM_TRIAGE_ENABLED);
     assert.isFalse(CleanBuild.NPM_RELEASE_LOOKUP_ENABLED);
+    assert.isFalse(CleanBuild.PROVIDER_UPDATE_CHECK_ENABLED);
     assert.isFalse(CleanBuild.UPSTREAM_HOSTED_APP_ENABLED);
   });
 
