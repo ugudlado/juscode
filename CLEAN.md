@@ -21,23 +21,33 @@ managed policy or build value can turn it back on. Every patch carries a `juscod
 Also gated off:
 
 - **T3 Connect** (relay at `*.t3.codes`, Clerk sign-in, push through the relay), even if a relay
-  URL or Clerk key is set at build or run time. Connect clients over the LAN or Tailscale.
+  URL or Clerk key is set at build or run time. Connect clients over the LAN or Tailscale. A link
+  that upstream T3 Code saved in the same T3 home is ignored too: the server's secret store reads
+  the relay and tunnel secrets as missing (`apps/server/src/auth/ServerSecretStore.ts`), so no
+  cloudflared tunnel starts and no thread activity is published.
 - **Desktop auto-update**: builds carry no update feed.
 - **Upstream's model manifest** from `raw.githubusercontent.com/pingdotgg`; the copy bundled with
   each build is used. Delete `model-manifest.json` in the T3 state dir once if an older build cached one.
 - **Favicons**: no Google favicon proxy and no `/favicon.ico` fetch from each site an agent visited.
 - **Remote images in chat and PR markdown** load only from GitHub and the tailnet (`*.ts.net`),
-  so a link in agent output cannot act as a tracking pixel.
+  so a link in agent output cannot act as a tracking pixel. On mobile this covers PR description
+  images and videos too (`apps/mobile/src/features/pull-requests/pullRequestMediaSource.ts`).
 - **Triage and npm release lookups**, which go to upstream's repo and npm package. The in-app entry
-  is hidden; `t3 triage` still runs if you type it.
+  is hidden, and the server answers the release lookup with nothing whichever client asks;
+  `t3 triage` still runs if you type it.
+- **Agent CLI update checks** (`npm`/`pnpm`/`bun outdated`, `mise latest`, `brew`, `choco search`),
+  which reach the package registries every time the server starts. Updating a CLI from Settings
+  still works; the app just doesn't say a new version exists (`PROVIDER_UPDATE_CHECK_ENABLED`).
+- **Upstream's installer and download links.** `scripts/install.ps1` installs the fork's
+  releases, and the app's install, download and "report an issue" links point at this repo.
 - **Android app links** for `app.t3.codes`, which Android would verify against upstream at install.
 - **Upstream's hosted web app** (`app.t3.codes`). Pairing links and QR codes name the server
   being paired (`https://<server>/pair#token=`), and shared thread and prompt links open your own
   server at `APP_URL` in `cleanBuild.ts` (the VPS on the tailnet). Change it there if that moves.
 
 Still on: the agents and their own vendors (OpenAI, Anthropic, Google, Cursor, OpenCode and so on),
-provider usage lookups with your own sign-in, GitHub, GitLab and Linear, the npm registry when an
-agent CLI is installed or updated, the LiteLLM price table on GitHub for the Usage page, and things
+provider usage lookups with your own sign-in, GitHub, GitLab and Linear, the npm registry when you
+install or update an agent CLI, the LiteLLM price table on GitHub for the Usage page, and things
 you start yourself (theme search on open-vsx, speech-model downloads from Hugging Face). Agent
 feedback stays off unless you turn it on in Settings > Labs.
 

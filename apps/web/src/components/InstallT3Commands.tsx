@@ -1,3 +1,4 @@
+import { RELEASE_REPOSITORY } from "@t3tools/shared/cleanBuild";
 import { T } from "gt-react";
 import { cn } from "~/lib/utils";
 
@@ -16,10 +17,13 @@ export function InstallT3Commands({
 }) {
   return (
     <div className={cn("space-y-2", className)}>
-      <p className="text-xs text-muted-foreground">macOS, Linux</p>
-      <CommandBlock command="curl -fsSL https://t3.codes/install.sh | sh" />
-      <p className="text-xs text-muted-foreground">Windows (PowerShell)</p>
-      <CommandBlock command="irm https://t3.codes/install.ps1 | iex" />
+      {/* juscode: upstream's installer would fetch a build without the fork's switches. */}
+      <p className="text-xs text-muted-foreground">
+        <T>Linux (needs gh with access to the fork)</T>
+      </p>
+      <CommandBlock
+        command={`gh repo clone ${RELEASE_REPOSITORY} juscode && sh juscode/scripts/clean-update-server.sh`}
+      />
       <p className="text-xs text-muted-foreground">
         <T>Then</T>
       </p>
