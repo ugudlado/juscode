@@ -8,6 +8,7 @@ import {
   pullRequestMediaSource,
   pullRequestImageSource,
   type PullRequestMediaLocation,
+  isPullRequestMediaAllowed,
 } from "./pullRequestMediaSource";
 import { useFilePreviewGallery } from "../../components/ui/FilePreviewGallery";
 import { videoMimeType } from "@t3tools/shared/video";
@@ -39,10 +40,11 @@ export function usePullRequestMediaUrl(url: string) {
   const resource = "resource" in source ? (source.resource ?? null) : null;
   const asset = useAssetUrlState(context?.environmentId ?? null, resource);
   const refresh = useRefreshAssetUrl(context?.environmentId ?? null, resource);
+  const blocked = resource === null && !isPullRequestMediaAllowed(url);
   return {
-    uri: asset._tag === "Success" ? asset.url : resource ? null : url,
+    uri: asset._tag === "Success" ? asset.url : resource || blocked ? null : url,
     cacheKey: context && resource ? assetImageCacheKey(context.environmentId, resource) : undefined,
-    unavailable: resource !== null && asset._tag === "Failure",
+    unavailable: (resource !== null && asset._tag === "Failure") || blocked,
     source,
     resolvePlaybackUri: resource ? async () => (await refresh()) ?? null : undefined,
   };
