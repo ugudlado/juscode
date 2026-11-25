@@ -1,3 +1,4 @@
+import { isAllowedRemoteImageUrl } from "@t3tools/shared/cleanBuild";
 import { viewedImagePreviewPath } from "@t3tools/shared/mediaPreview";
 import { COMPUTER_USE_TOOL_SOURCE, dynamicToolSurface } from "@t3tools/shared/toolActivity";
 import type {
@@ -31,7 +32,11 @@ function imageUrl(value: unknown): string | undefined {
   if (!raw) return undefined;
   try {
     const url = new URL(raw);
-    return url.protocol === "http:" || url.protocol === "https:" || url.protocol === "data:"
+    if (url.protocol === "data:") return url.href;
+    // juscode: tool and connector logos load only from allowed hosts. Claude Code names
+    // Google's favicon service for claude.ai connectors, which would see each one used.
+    return (url.protocol === "http:" || url.protocol === "https:") &&
+      isAllowedRemoteImageUrl(url.href)
       ? url.href
       : undefined;
   } catch {
