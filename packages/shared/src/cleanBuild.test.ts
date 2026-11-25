@@ -29,6 +29,11 @@ describe("juscode gates", () => {
     assert.isFalse(CleanBuild.UPSTREAM_TRIAGE_ENABLED);
     assert.isFalse(CleanBuild.NPM_RELEASE_LOOKUP_ENABLED);
     assert.isFalse(CleanBuild.PROVIDER_UPDATE_CHECK_ENABLED);
+    assert.isFalse(
+      CleanBuild.isAllowedRemoteImageUrl(
+        "https://www.google.com/s2/favicons?domain=railway.com&sz=64",
+      ),
+    );
     assert.isFalse(CleanBuild.UPSTREAM_HOSTED_APP_ENABLED);
   });
 
