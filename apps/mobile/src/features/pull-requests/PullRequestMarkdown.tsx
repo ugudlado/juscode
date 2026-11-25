@@ -30,7 +30,7 @@ import { useMarkdownPreviewStyles } from "../files/FileMarkdownPreview";
 import { markdownImageSources } from "../../lib/markdownImageSources";
 import { markdownReferenceDefinitions } from "../../lib/markdownDocument";
 import { FilePreviewGallery, useFilePreviewGallery } from "../../components/ui/FilePreviewGallery";
-import { pullRequestImageSource } from "./pullRequestMediaSource";
+import { pullRequestImageSource, isPullRequestMediaAllowed } from "./pullRequestMediaSource";
 import {
   FilePreviewModal,
   type FilePreviewSource,
@@ -137,6 +137,7 @@ export function PullRequestMarkdown(props: {
     .filter(
       (uri) =>
         /^https?:\/\//i.test(uri) &&
+        isPullRequestMediaAllowed(uri) &&
         videoMimeType({ name: uri.split(/[?#]/)[0] ?? uri, mimeType: "" }) === null,
     )
     .map((uri) => pullRequestImageSource(uri, mediaContext));
