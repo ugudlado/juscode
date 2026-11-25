@@ -51,6 +51,13 @@ export const UPSTREAM_TRIAGE_ENABLED = false;
 export const NPM_RELEASE_LOOKUP_ENABLED = false;
 
 /**
+ * Whether the server asks npm, pnpm, bun, mise, Homebrew or Chocolatey for the newest version
+ * of an agent CLI (Codex, Claude, pi...). Each check reaches that package registry, so it is off;
+ * updating a CLI from settings still works, it just doesn't say an update is available.
+ */
+export const PROVIDER_UPDATE_CHECK_ENABLED = false;
+
+/**
  * Remote http(s) images in chat and PR markdown load only from these hosts and their
  * subdomains, plus the tailnet (*.ts.net); others act like tracking pixels and are blocked.
  */
