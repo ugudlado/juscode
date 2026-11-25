@@ -58,7 +58,7 @@ export const NPM_RELEASE_LOOKUP_ENABLED = false;
 export const PROVIDER_UPDATE_CHECK_ENABLED = false;
 
 /**
- * Remote http(s) images in chat and PR markdown load only from these hosts and their
+ * Remote http(s) images in chat and PR markdown, and tool and connector logos, load only from these hosts and their
  * subdomains, plus the tailnet (*.ts.net); others act like tracking pixels and are blocked.
  */
 const REMOTE_IMAGE_HOSTS: ReadonlyArray<string> = ["github.com", "githubusercontent.com", "ts.net"];
