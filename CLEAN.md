@@ -32,6 +32,9 @@ Also gated off:
 - **Remote images in chat and PR markdown** load only from GitHub and the tailnet (`*.ts.net`),
   so a link in agent output cannot act as a tracking pixel. On mobile this covers PR description
   images and videos too (`apps/mobile/src/features/pull-requests/pullRequestMediaSource.ts`).
+- **Tool and connector logos** go through the same host list
+  (`packages/client-runtime/src/work-log/toolPresentation.ts`). Claude Code labels claude.ai
+  connector tools with Google favicon URLs, which would tell Google each connector you use.
 - **Triage and npm release lookups**, which go to upstream's repo and npm package. The in-app entry
   is hidden, and the server answers the release lookup with nothing whichever client asks;
   `t3 triage` still runs if you type it.
