@@ -5,11 +5,15 @@ import * as NodeServices from "@effect/platform-node/NodeServices";
 import { assert, it } from "@effect/vitest";
 import * as ConfigProvider from "effect/ConfigProvider";
 import * as Effect from "effect/Effect";
+import * as FileSystem from "effect/FileSystem";
+import * as Option from "effect/Option";
+import * as Path from "effect/Path";
 import * as Layer from "effect/Layer";
 import * as HttpClient from "effect/http/HttpClient";
 import * as HttpClientResponse from "effect/http/HttpClientResponse";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 
+import * as ServerSecretStore from "../auth/ServerSecretStore.ts";
 import * as ServerConfig from "../config.ts";
 import * as ManagedPolicy from "../policy/ManagedPolicy.ts";
 import * as AnalyticsService from "./AnalyticsService.ts";
@@ -61,5 +65,38 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("juscode", (it) =
       assert.isTrue(queued.every((result) => result === false));
       assert.equal(requests, 0);
     }),
+  );
+
+  it.effect("ignores a T3 Connect link left over from upstream", () =>
+    Effect.gen(function* () {
+      const fileSystem = yield* FileSystem.FileSystem;
+      const path = yield* Path.Path;
+      const config = yield* ServerConfig.ServerConfig;
+      const secrets = yield* ServerSecretStore.ServerSecretStore;
+      yield* fileSystem.makeDirectory(config.secretsDir, { recursive: true });
+      // What an upstream build leaves behind after `t3 connect`.
+      for (const name of ServerSecretStore.CONNECT_ONLY_SECRETS) {
+        yield* fileSystem.writeFileString(path.join(config.secretsDir, `${name}.bin`), "true");
+      }
+      for (const name of ServerSecretStore.CONNECT_ONLY_SECRETS) {
+        assert.isTrue(Option.isNone(yield* secrets.get(name)), name);
+      }
+      yield* secrets.set("cloud-relay-url", new TextEncoder().encode("https://relay.example"));
+      assert.strictEqual(
+        yield* fileSystem.readFileString(path.join(config.secretsDir, "cloud-relay-url.bin")),
+        "true",
+      );
+      // Other secrets are untouched.
+      yield* secrets.set("session-signing-key", new Uint8Array([1, 2, 3]));
+      assert.isTrue(Option.isSome(yield* secrets.get("session-signing-key")));
+    }).pipe(
+      Effect.provide(
+        ServerSecretStore.layer.pipe(
+          Layer.provideMerge(
+            ServerConfig.ServerConfig.layerTest(process.cwd(), { prefix: "t3-clean-connect-" }),
+          ),
+        ),
+      ),
+    ),
   );
 });
