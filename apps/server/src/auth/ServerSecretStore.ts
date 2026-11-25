@@ -1,3 +1,4 @@
+import { CLOUD_CONNECT_ENABLED } from "@t3tools/shared/cleanBuild";
 import * as Context from "effect/Context";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as Effect from "effect/Effect";
@@ -164,6 +165,17 @@ export class ServerSecretStore extends Context.Service<
   }
 >()("t3/auth/ServerSecretStore") {}
 
+/** Secrets only T3 Connect uses: the relay link, its credential and the managed tunnel. */
+export const CONNECT_ONLY_SECRETS: ReadonlySet<string> = new Set([
+  "cloud-relay-url",
+  "cloud-relay-issuer",
+  "cloud-relay-environment-credential",
+  "cloud-endpoint-runtime-config",
+  "cloud-endpoint-confirmed-origin",
+  "cloud-publish-agent-activity",
+  "cloud-hold-webhooks-while-offline",
+]);
+
 /** @public */
 export const make = Effect.gen(function* () {
   const crypto = yield* SecureRandom.SecureRandom;
@@ -191,7 +203,15 @@ export const make = Effect.gen(function* () {
   const isMissingOrNonEmpty = (secret: Option.Option<Uint8Array>) =>
     Option.isNone(secret) || secret.value.byteLength > 0;
 
+  // juscode: with T3 Connect off, the relay and tunnel secrets read as missing and are never
+  // written, so a link left over from upstream T3 Code cannot start cloudflared or publish.
+  const isHiddenConnectSecret = (name: string) =>
+    !CLOUD_CONNECT_ENABLED && CONNECT_ONLY_SECRETS.has(name);
+
   const get: ServerSecretStore["Service"]["get"] = (name) =>
+    isHiddenConnectSecret(name) ? Effect.succeedNone : readSecret(name);
+
+  const readSecret = (name: string): Effect.Effect<Option.Option<Uint8Array>, SecretStoreError> =>
     resolveSecretPath(name).pipe(
       Effect.flatMap((secretPath) =>
         fileSystem.readFile(secretPath).pipe(
@@ -212,10 +232,12 @@ export const make = Effect.gen(function* () {
     );
 
   const set: ServerSecretStore["Service"]["set"] = (name, value) =>
-    resolveSecretPath(name).pipe(
-      Effect.flatMap((secretPath) => setAt(name, secretPath, value)),
-      Effect.withSpan("ServerSecretStore.set"),
-    );
+    isHiddenConnectSecret(name)
+      ? Effect.void
+      : resolveSecretPath(name).pipe(
+          Effect.flatMap((secretPath) => setAt(name, secretPath, value)),
+          Effect.withSpan("ServerSecretStore.set"),
+        );
 
   const setAt = (name: string, secretPath: string, value: Uint8Array) =>
     crypto.uuidV4().pipe(
