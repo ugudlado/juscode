@@ -1,4 +1,5 @@
 import type { DesktopAppBranding } from "@t3tools/contracts/ipc";
+import { RELEASE_REPOSITORY } from "@t3tools/shared/cleanBuild";
 import { releaseChannelOf } from "@t3tools/shared/releaseResource";
 import {
   formatAppDisplayName,
@@ -38,6 +39,7 @@ export const RELEASE_CHANNEL =
     : import.meta.env.VITE_RELEASE_CHANNEL === "preview"
       ? "preview"
       : releaseChannelOf(APP_VERSION);
-export const DESKTOP_DOWNLOAD_URL = "https://t3.codes/download";
+// juscode: downloads come from the fork's releases, not upstream's site.
+export const DESKTOP_DOWNLOAD_URL = `https://github.com/${RELEASE_REPOSITORY}/releases`;
 // Redirects to the App Store or Google Play to match the phone that opens it.
-export const MOBILE_APP_URL = "https://t3.codes/mobile";
+export const MOBILE_APP_URL = `https://github.com/${RELEASE_REPOSITORY}/releases`;

@@ -3,6 +3,7 @@ import {
   type AssetResource,
 } from "@t3tools/contracts/assets";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import { isAllowedRemoteImageUrl } from "@t3tools/shared/cleanBuild";
 import * as Schema from "effect/Schema";
 import { pullRequestMediaResource } from "@t3tools/client-runtime/pull-request-markdown";
 import {
@@ -20,6 +21,14 @@ export interface PullRequestMediaLocation {
   readonly cwd: string;
   readonly repository?: string;
   readonly host?: string | undefined;
+}
+
+/**
+ * juscode: PR media loads through the server (code host assets) or from an allowed host;
+ * any other URL would let its host see the phone's IP, like a tracking pixel.
+ */
+export function isPullRequestMediaAllowed(url: string, host?: string): boolean {
+  return pullRequestMediaResource(url, "", undefined, host) !== null || isAllowedRemoteImageUrl(url);
 }
 
 /** Keep the original resource identity so previewers can resolve and renew its capability. */
@@ -52,7 +61,9 @@ export function pullRequestMediaUri(
   asset: AssetUrlState,
 ): { readonly uri: string | null; readonly proxied: boolean; readonly unavailable: boolean } {
   if (!proxied || (asset._tag === "Failure" && asset.reason === "failed")) {
-    return { uri: url, proxied: false, unavailable: false };
+    // juscode: a direct load goes only to an allowed host.
+    const allowed = isPullRequestMediaAllowed(url);
+    return { uri: allowed ? url : null, proxied: false, unavailable: !allowed };
   }
   return {
     uri: asset._tag === "Success" ? asset.url : null,
@@ -99,6 +110,7 @@ export function pullRequestImageGallery(
     .filter(
       (uri) =>
         /^https?:\/\//i.test(uri) &&
+        isPullRequestMediaAllowed(uri, location?.host) && // juscode: allowed hosts only
         videoMimeType({ name: uri.split(/[?#]/)[0] ?? uri, mimeType: "" }) === null,
     )
     .map((uri) => pullRequestImageSource(uri, location));
