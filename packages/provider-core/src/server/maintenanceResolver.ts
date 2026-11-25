@@ -13,6 +13,7 @@ import {
   type ServerProvider,
   type ServerProviderVersionAdvisory,
 } from "@t3tools/contracts";
+import { PROVIDER_UPDATE_CHECK_ENABLED } from "@t3tools/shared/cleanBuild";
 import { compareSemverVersions, satisfiesSemverRange } from "@t3tools/shared/semver";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import { causeErrorTag } from "@t3tools/shared/observability";
@@ -163,8 +164,15 @@ export function makeProviderMaintenanceCapabilities(input: {
     provider: input.provider,
     packageName: input.packageName,
     update,
-    ...("latestVersion" in input ? { latestVersion: input.latestVersion } : {}),
-    ...(input.lookupLatestVersion ? { lookupLatestVersion: input.lookupLatestVersion } : {}),
+    // juscode: no registry lookups for the newest CLI version.
+    ...(!PROVIDER_UPDATE_CHECK_ENABLED
+      ? "latestVersion" in input || input.lookupLatestVersion
+        ? { latestVersion: null }
+        : {}
+      : {
+          ...("latestVersion" in input ? { latestVersion: input.latestVersion } : {}),
+          ...(input.lookupLatestVersion ? { lookupLatestVersion: input.lookupLatestVersion } : {}),
+        }),
   };
 }
 
@@ -482,6 +490,7 @@ const resolvePnpmGlobalLatestVersion = Effect.fn("resolvePnpmGlobalLatestVersion
   packageName: string,
   env: NodeJS.ProcessEnv,
 ) {
+  if (!PROVIDER_UPDATE_CHECK_ENABLED) return null;
   // Match the updater's pnpm and environment.
   const pnpmPath = yield* resolveCommandPath("pnpm", {
     env: { ...(yield* HostProcess.Environment), ...env },
@@ -576,6 +585,7 @@ const resolveNpmGlobalLatestVersion = Effect.fn("resolveNpmGlobalLatestVersion")
   npmPrefix: string,
   env: NodeJS.ProcessEnv,
 ): Effect.fn.Return<string | null, never, ProviderMaintenanceResolverServices> {
+  if (!PROVIDER_UPDATE_CHECK_ENABLED) return null;
   // Match the updater's npm and environment.
   const npmPath = yield* resolveCommandPath("npm", {
     env: { ...(yield* HostProcess.Environment), ...env },
@@ -676,6 +686,7 @@ const resolveBunGlobalLatestVersion = Effect.fn("resolveBunGlobalLatestVersion")
   packageName: string,
   env: NodeJS.ProcessEnv,
 ) {
+  if (!PROVIDER_UPDATE_CHECK_ENABLED) return null;
   // Match the updater's bun and environment.
   const bunPath = yield* resolveCommandPath("bun", {
     env: { ...(yield* HostProcess.Environment), ...env },
