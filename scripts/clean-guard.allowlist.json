@@ -20,7 +20,6 @@
     "login-file": 2
   },
   "apps/server/src/telemetry/AnalyticsService.ts": {
-    "posthog": 7,
     "ingest.t3.codes": 1
   },
   "apps/server/src/triage/triagePrompt.ts": {
