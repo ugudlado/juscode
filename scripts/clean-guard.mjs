@@ -51,6 +51,16 @@ const PATCHES = {
   "packages/shared/src/providerAuthReturnUrl.ts": 1,
 };
 
+// File -> [call, the only form it may take]. These stop calls home whose URLs are built in code, out of the host
+// scan's sight.
+const REQUIRED_CALLS = {
+  // @betteroffice/fonts loads Office preview fonts from cdn.jsdelivr.net unless this is set.
+  "apps/web/src/components/files/office/fonts.ts": [
+    "configureFontCdn(",
+    "configureFontCdn({ baseUrl: false });",
+  ],
+};
+
 const SINKS = {
   posthog: /posthog/gi,
   "ingest.t3.codes": /ingest\.t3\.codes/gi,
@@ -102,6 +112,19 @@ for (const [file, expected] of Object.entries(PATCHES)) {
   const found = (text.match(/juscode:/g) ?? []).length;
   if (found < expected)
     problems.push(`${file}: expected ${expected} juscode patch(es), found ${found}`);
+}
+
+for (const [file, [call, required]] of Object.entries(REQUIRED_CALLS)) {
+  let lines = [];
+  try {
+    lines = readFileSync(file, "utf8").split("\n");
+  } catch {}
+  const calls = lines.filter((line) => line.includes(call));
+  if (calls.length !== 1 || calls[0].trim() !== required) {
+    problems.push(
+      `${file} must have exactly one \`${call}\` call, a line of its own: \`${required}\``,
+    );
+  }
 }
 
 const files = execFileSync("git", ["ls-files", "--", ...SCAN], { encoding: "utf8" })
