@@ -218,6 +218,8 @@ public final class T3TerminalView: ExpoView, UITextFieldDelegate, UIEditMenuInte
   private var lastContentScale: CGFloat = 0
   private var lastReportedGrid: (cols: Int, rows: Int)?
   private var lastAppliedBuffer = ""
+  // Replayed history can hold old OSC 52 copies; only output fed live may set the pasteboard.
+  private var clipboardWritesSuppressed = true
   private var streamedOutput: TerminalOutputBuffer?
   private var pendingVerticalScrollPoints: CGFloat = 0
   private var menuText: String?
@@ -665,7 +667,18 @@ public final class T3TerminalView: ExpoView, UITextFieldDelegate, UIEditMenuInte
       action_cb: { _, _, _ in false },
       read_clipboard_cb: { _, _, _, _, _, _ in GHOSTTY_CLIPBOARD_READ_UNSUPPORTED },
       confirm_read_clipboard_cb: { _, _, _, _ in },
-      write_clipboard_cb: { _, _, _, _, _ in },
+      // OSC 52 from tmux, vim or Claude Code. Ghostty reports writes on the app tick, on main.
+      write_clipboard_cb: { userdata, location, contents, count, _ in
+        guard let userdata, let contents, location == GHOSTTY_CLIPBOARD_STANDARD else { return }
+        guard let text = terminalClipboardText(contents, count) else { return }
+        let ref = Unmanaged<TerminalViewRef>.fromOpaque(userdata).takeUnretainedValue()
+        // On main the replay check must happen now, before a later live feed clears it.
+        if Thread.isMainThread {
+          ref.view?.writeTerminalClipboard(text)
+        } else {
+          DispatchQueue.main.async { ref.view?.writeTerminalClipboard(text) }
+        }
+      },
       close_surface_cb: { _, _ in }
     )
 
@@ -686,7 +699,8 @@ public final class T3TerminalView: ExpoView, UITextFieldDelegate, UIEditMenuInte
     var surfaceConfig = ghostty_surface_config_new()
     surfaceConfig.platform_tag = GHOSTTY_PLATFORM_IOS
     surfaceConfig.platform.ios.uiview = Unmanaged.passUnretained(terminalViewport).toOpaque()
-    surfaceConfig.userdata = Unmanaged.passUnretained(self).toOpaque()
+    // Same ref as the runtime callbacks, so surface callbacks never hold a dangling view.
+    surfaceConfig.userdata = Unmanaged.passUnretained(callbackRef).toOpaque()
     surfaceConfig.scale_factor = Double(contentScaleFactor)
     surfaceConfig.font_size = Float(fontSize)
     surfaceConfig.context = GHOSTTY_SURFACE_CONTEXT_WINDOW
@@ -714,6 +728,7 @@ public final class T3TerminalView: ExpoView, UITextFieldDelegate, UIEditMenuInte
   private func resetSurface() {
     destroySurface()
     lastAppliedBuffer = ""
+    clipboardWritesSuppressed = true
     lastViewportSize = .zero
     lastContentScale = 0
     lastReportedGrid = nil
@@ -789,7 +804,7 @@ public final class T3TerminalView: ExpoView, UITextFieldDelegate, UIEditMenuInte
 
     if buffer.hasPrefix(lastAppliedBuffer) {
       let suffix = String(buffer.dropFirst(lastAppliedBuffer.count))
-      feedData(Data(suffix.utf8))
+      feedData(Data(suffix.utf8), live: !lastAppliedBuffer.isEmpty)
       lastAppliedBuffer = buffer
       return
     }
@@ -808,7 +823,7 @@ public final class T3TerminalView: ExpoView, UITextFieldDelegate, UIEditMenuInte
     } else if surface == nil {
       createSurfaceIfPossible()
     } else {
-      feedData(bytes)
+      feedData(bytes, live: true)
     }
   }
 
@@ -818,10 +833,12 @@ public final class T3TerminalView: ExpoView, UITextFieldDelegate, UIEditMenuInte
     lastAppliedBuffer = buffer
   }
 
-  private func feedData(_ data: Data) {
+  private func feedData(_ data: Data, live: Bool = false) {
     guard let surface, !data.isEmpty else { return }
 
+    // Drain clipboard writes from earlier feeds under the old setting before switching it.
     tickApp()
+    clipboardWritesSuppressed = !live
     data.withUnsafeBytes { buffer in
       guard let pointer = buffer.baseAddress?.assumingMemoryBound(to: UInt8.self) else {
         return
@@ -830,6 +847,11 @@ public final class T3TerminalView: ExpoView, UITextFieldDelegate, UIEditMenuInte
     }
 
     redrawSurface()
+  }
+
+  fileprivate func writeTerminalClipboard(_ text: String) {
+    guard !clipboardWritesSuppressed else { return }
+    UIPasteboard.general.string = text
   }
 
   private func setupWriteCallback() {
@@ -999,4 +1021,23 @@ func terminalMonoFont(family: String, size: CGFloat) -> UIFont {
     return font
   }
   return .monospacedSystemFont(ofSize: size, weight: .regular)
+}
+
+/// Largest clipboard text an OSC 52 write may set, matching Android.
+private let terminalClipboardMaxBytes = 1024 * 1024
+
+/// The text/plain representation of a Ghostty clipboard write, if it is non-empty and small.
+private func terminalClipboardText(
+  _ contents: UnsafePointer<ghostty_clipboard_content_s>,
+  _ count: Int
+) -> String? {
+  for index in 0..<count {
+    let content = contents[index]
+    guard let mime = content.mime, String(cString: mime) == "text/plain" else { continue }
+    guard let data = content.data, content.len > 0, content.len <= terminalClipboardMaxBytes
+    else { return nil }
+    let bytes = UnsafeRawBufferPointer(start: data, count: content.len)
+    return String(decoding: bytes, as: UTF8.self)
+  }
+  return nil
 }
