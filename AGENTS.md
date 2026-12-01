@@ -109,3 +109,7 @@ Correct outdated guidance in place. Most changes need no new docs.
 
 - Keep `docs/internals/` for durable decisions, cross-component constraints and traps the code can't explain. Link to source. Skip field lists, control flow, file catalogs and PR summaries. Comment only on a constraint the code cannot show (1–4 lines).
 - `docs/user/` helps users accomplish tasks. Maintainer runbooks belong in `docs/operations/`. Track work in issues or project items. Keep plans, research and scratch files outside the worktree.
+
+## This fork
+
+This checkout is JusCode, a private fork with every call home switched off. Read [CLEAN.md](CLEAN.md) before changing a `juscode:` gate, branding, the sync scripts, or syncing with upstream.
