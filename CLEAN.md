@@ -1,7 +1,7 @@
 # JusCode
 
 JusCode is a private fork of [T3 Code](https://github.com/pingdotgg/t3code) (MIT) with every call home
-switched off, kept in step with upstream every day.
+switched off, kept in step with upstream every week.
 
 ## What is off
 
@@ -112,3 +112,29 @@ on macOS) because upstream's server code looks for it by that name.
 `main` is upstream plus the fork's commits on top, rebased weekly. To change a gate or add one, edit
 `cleanBuild.ts`, gate the feature at its entry point with a `juscode:` comment, add the file to
 `PATCHES` in `clean-guard.mjs`, and add a test to one of the clean test files.
+
+## Upkeep notes for agents
+
+- **Read this file first.** Upstream's [AGENTS.md](./AGENTS.md) still applies to code; this file
+  covers what the fork adds. Keep fork notes here, not in upstream files, so syncs stay small.
+- **`gh` defaults to upstream.** The `upstream` remote makes `gh` pick `pingdotgg/t3code`, so a bare
+  `gh pr list` shows upstream's PRs. Pass `-R ugudlado/juscode` (or run
+  `gh repo set-default ugudlado/juscode` once per checkout). The repo is a private copy, not a
+  GitHub fork, so GitHub has no "Sync fork" button and `gh repo view` shows no parent.
+- **No CI.** Every workflow, upstream's and `clean-*`, is disabled on the repo; Actions is
+  unavailable on the account, and upstream's workflows need upstream's secrets and runners anyway.
+  Leave them disabled. Check locally before pushing: `node scripts/clean-guard.mjs`, a typecheck
+  on the Mac (the VPS runs out of memory on the full typecheck) and the fork's clean tests.
+- **The sync force-pushes `main`.** A checkout with an older `main` shows "ahead N, behind M" with
+  older copies of the same `juscode:` commits. Check `git cherry -v origin/main main` and that
+  nothing is uncommitted, then `git reset --hard origin/main`.
+- **A failed sync opens or comments on the "Upstream sync needs attention" issue.** The usual
+  stop is the guard: a new host or login-file reference that upstream added. Review it, gate it
+  if it calls home, and accept it with `--update` only if it is inert.
+- **Measure a sync without a checkout.** `git merge-tree --write-tree --name-only upstream/main
+  origin/main` lists the files that conflict. To run the guard on the result, check the tree out
+  into a temporary directory (`git read-tree` + `git checkout-index` with a scratch
+  `GIT_INDEX_FILE`), `git init && git add -A` there, and run `node scripts/clean-guard.mjs`.
+- **Fetch only upstream `main`.** The `upstream` remote is a `blob:none` partial clone; with the
+  default refspec it fetches about 5,800 upstream branches and the connectivity check takes many
+  minutes. Use `+refs/heads/main:refs/remotes/upstream/main` with `tagOpt --no-tags`.
