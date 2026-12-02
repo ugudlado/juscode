@@ -37,7 +37,7 @@
   "packages/issue-tracker-linear/schema/linear.graphql": {
     "posthog": 6
   },
-  "packages/provider-grok/src/server/usageLimits.ts": {
+  "packages/provider-opencode/src/server/driver.ts": {
     "login-file": 1
   },
   "packages/provider-opencode/src/server/usageLimits.ts": {
