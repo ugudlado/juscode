@@ -1,4 +1,5 @@
-// juscode: proves T3 Connect and upstream's model manifest stay off whatever is configured.
+// juscode: proves T3 Connect, upstream's model manifest and CLI update checks stay off whatever
+// is configured.
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { assert, describe, it } from "@effect/vitest";
 import * as ConfigProvider from "effect/ConfigProvider";
@@ -8,6 +9,12 @@ import * as Layer from "effect/Layer";
 import * as HttpClient from "effect/http/HttpClient";
 import * as HttpClientResponse from "effect/http/HttpClientResponse";
 import { vi } from "vite-plus/test";
+import { ProviderDriverKind } from "@t3tools/contracts";
+import {
+  makeProviderMaintenanceCapabilities,
+  resolveLatestProviderVersion,
+} from "@t3tools/provider-core/server/maintenanceResolver";
+import * as ProviderLatestVersions from "@t3tools/provider-core/server/ProviderLatestVersions";
 
 import * as ServerConfig from "../config.ts";
 import * as ServerSettings from "../serverSettings.ts";
@@ -60,6 +67,44 @@ describe("juscode network gates", () => {
           Layer.provideMerge(Layer.succeed(HttpClient.HttpClient, client)),
         ),
       ),
+    );
+  });
+
+  it.effect("never looks up the newest agent CLI version, from a registry or a vendor", () => {
+    let requests = 0;
+    let lookups = 0;
+    const client = HttpClient.make((request) => {
+      requests += 1;
+      return Effect.succeed(
+        HttpClientResponse.fromWeb(request, Response.json({ version: "9.9.9" })),
+      );
+    });
+    const base = {
+      provider: ProviderDriverKind.make("codex"),
+      packageName: "@openai/codex",
+      updateExecutable: "yarn",
+      updateArgs: ["global", "add", "@openai/codex@latest"],
+      updateLockKey: "yarn-global",
+    };
+    return Effect.gen(function* () {
+      // A yarn or volta install falls through to the npm registry; a native one asks the vendor.
+      const viaRegistry = yield* resolveLatestProviderVersion(
+        makeProviderMaintenanceCapabilities(base),
+      );
+      const viaVendor = yield* resolveLatestProviderVersion({
+        ...makeProviderMaintenanceCapabilities(base),
+        lookupLatestVersion: Effect.sync(() => {
+          lookups += 1;
+          return "9.9.9";
+        }),
+      });
+      assert.isNull(viaRegistry);
+      assert.isNull(viaVendor);
+      assert.equal(requests, 0);
+      assert.equal(lookups, 0);
+    }).pipe(
+      Effect.provide(ProviderLatestVersions.layer),
+      Effect.provideService(HttpClient.HttpClient, client),
     );
   });
 });

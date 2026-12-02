@@ -165,15 +165,8 @@ export function makeProviderMaintenanceCapabilities(input: {
     provider: input.provider,
     packageName: input.packageName,
     update,
-    // juscode: no registry lookups for the newest CLI version.
-    ...(!PROVIDER_UPDATE_CHECK_ENABLED
-      ? "latestVersion" in input || input.lookupLatestVersion
-        ? { latestVersion: null }
-        : {}
-      : {
-          ...("latestVersion" in input ? { latestVersion: input.latestVersion } : {}),
-          ...(input.lookupLatestVersion ? { lookupLatestVersion: input.lookupLatestVersion } : {}),
-        }),
+    ...("latestVersion" in input ? { latestVersion: input.latestVersion } : {}),
+    ...(input.lookupLatestVersion ? { lookupLatestVersion: input.lookupLatestVersion } : {}),
   };
 }
 
@@ -499,7 +492,6 @@ const resolvePnpmGlobalLatestVersion = Effect.fn("resolvePnpmGlobalLatestVersion
   packageName: string,
   env: NodeJS.ProcessEnv,
 ) {
-  if (!PROVIDER_UPDATE_CHECK_ENABLED) return null;
   // Match the updater's pnpm and environment.
   const pnpmPath = yield* resolveCommandPath("pnpm", {
     env: { ...(yield* HostProcess.Environment), ...env },
@@ -594,7 +586,6 @@ const resolveNpmGlobalLatestVersion = Effect.fn("resolveNpmGlobalLatestVersion")
   npmPrefix: string,
   env: NodeJS.ProcessEnv,
 ): Effect.fn.Return<string | null, never, ProviderMaintenanceResolverServices> {
-  if (!PROVIDER_UPDATE_CHECK_ENABLED) return null;
   // Match the updater's npm and environment.
   const npmPath = yield* resolveCommandPath("npm", {
     env: { ...(yield* HostProcess.Environment), ...env },
@@ -695,7 +686,6 @@ const resolveBunGlobalLatestVersion = Effect.fn("resolveBunGlobalLatestVersion")
   packageName: string,
   env: NodeJS.ProcessEnv,
 ) {
-  if (!PROVIDER_UPDATE_CHECK_ENABLED) return null;
   // Match the updater's bun and environment.
   const bunPath = yield* resolveCommandPath("bun", {
     env: { ...(yield* HostProcess.Environment), ...env },
@@ -1662,6 +1652,8 @@ export const resolveLatestProviderVersion = Effect.fn("resolveLatestProviderVers
   maintenanceCapabilities: ProviderMaintenanceCapabilities,
   options?: { readonly fallbackToStale?: boolean },
 ) {
+  // juscode: never ask a registry or vendor for the newest CLI version.
+  if (!PROVIDER_UPDATE_CHECK_ENABLED) return null;
   const latestVersions = yield* ProviderLatestVersions.ProviderLatestVersions;
   const installerKey = installerLatestVersionKey(maintenanceCapabilities);
   const canFallBackToNpm =
