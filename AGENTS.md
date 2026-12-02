@@ -158,6 +158,8 @@ Read the matching doc before changing code in that area; code review enforces th
 
 ## This fork
 
+<!-- agent-files:fork (upstream's AGENTS.md text above and CLAUDE.md stay verbatim; Hawkeye's sync keeps them) -->
+
 This checkout is JusCode, a private fork with every call home switched off. Read [CLEAN.md](CLEAN.md) before changing a `juscode:` gate, branding, the sync scripts, or syncing with upstream.
 
 JusCode is rebased on upstream every week, and upstream edits this file often, so everything above this heading is upstream's text kept verbatim and the fork's own parts are all below it. Don't reword upstream's text: a conflict here breaks the weekly sync (see [CLEAN.md](CLEAN.md)). `CLAUDE.md` is upstream's file too and stays for the same reason.
