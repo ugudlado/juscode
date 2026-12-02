@@ -28,4 +28,4 @@ The agents' own vendors (OpenAI, Anthropic, Google, Cursor, OpenCode), GitHub, G
 - Fork by patching, not rewriting: one or two lines per gate, all renaming at build time and undone afterwards, three commits (gates, rename, scripts), so the weekly rebase onto upstream conflicts rarely.
 - Gates are ANDed into upstream's own switches, so no setting can re-enable a call home; the guard fails on any new telemetry SDK, host or login-file reference.
 - The weekly sync runs on the Linux build host (cron), not in Actions, which is unavailable; it force-pushes `main`.
-- Upstream's `AGENTS.md` guidance lives in [upstream-agent-guide.md](upstream-agent-guide.md) so `AGENTS.md` stays short.
+- Upstream's `AGENTS.md` guidance (principles, documentation policy, internal-docs table) stays in `AGENTS.md` itself, verbatim, so upstream edits rebase cleanly; the fork's parts are appended under `## This fork`.

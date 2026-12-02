@@ -1,35 +1,44 @@
-# Working on JusCode (for agents)
+# T3 Code
 
-JusCode is a private fork of [T3 Code](https://github.com/pingdotgg/t3code) (MIT) with every call home switched off, rebased on upstream every week. T3 Code is a minimal GUI for coding agents: a Node WebSocket server (Effect, event-sourced orchestration) wraps provider CLIs and agents (Codex, Claude Code, Cursor, Grok, OpenCode, Antigravity, Kiro, Pi, Muse Code, fx) and serves web, desktop (Electron) and mobile (React Native) clients. A vp (Vite+) monorepo: `apps/*`, `packages/*`. [README.md](README.md) is upstream's; [CLEAN.md](CLEAN.md) is the fork's guide.
+T3 Code is a minimal GUI for coding agents. A Node WebSocket server wraps provider CLIs and agents (Codex, Claude Code, Cursor, Grok, OpenCode, Antigravity, Kiro, Pi, Muse Code, fx) and serves web, desktop, and mobile clients.
 
-Upstream's product principles (open at the core, performance, remote ready, multi-surface) and the maintainers' note on simplicity are in [docs/upstream-agent-guide.md](docs/upstream-agent-guide.md). Short version: keep it open, fast, remote ready and working on web, desktop and mobile; prefer the smallest model that makes behavior unsurprising; fight scope creep. Most contributions come from T3 Code itself, often controlled remotely, so don't damage the instance the contributor is using.
+You can think of T3 Code as an open source "bring-your-own-subscription" alternative to apps like Claude Desktop, Codex App, Cursor Glass and Conductor.
 
-## Commands
+## What makes T3 Code special?
 
-Everything runs through `vp` (Vite+; it provides the pinned Node).
+We have over 500,000 users who love T3 Code. It's important we maintain the things they love as we continue to iterate on the product. Here's a brief list of the things we can never compromise on.
 
-| What | Command |
-| --- | --- |
-| Lint | `vp run lint` (oxlint); format check: `vp run fmt:check`; dead code: `vp run knip:check` |
-| Types | `vp run typecheck` (`effect-tsgo tsrs --noEmit`) |
-| Tests | `vp test run <files>` (add `-t "<name>"`); before a push `vp run check:changed`; fork gates `node scripts/clean-guard.mjs` |
-| Build | `vp run build` (desktop: `vp run build:desktop`) |
-| Dev | `vp i` once, then `vp run dev` (pairing URL printed by the dev runner) |
+### 1. Open at the core
 
-## Read before you change
+T3 Code is truly open. We share our roadmap, we share how we think about things, and of course we share all our code. A large number of our users run forks (our MIT license covers source code only, not T3 Code's trademarks or branding; see [TRADEMARK.md](TRADEMARK.md)). We work in the open, and should strive to stay that way.
 
-- **What it is for and its constraints:** [PRODUCT.md](PRODUCT.md).
-- **How it's built:** [docs/architecture.md](docs/architecture.md), then the matching page of `docs/internals/` (table in [docs/upstream-agent-guide.md](docs/upstream-agent-guide.md#internal-docs-by-area); code review enforces them).
-- **Decisions, upkeep log and known gaps:** [docs/setup-notes.md](docs/setup-notes.md).
-- **The fork's gates, branding, sync and install:** [CLEAN.md](CLEAN.md); setup and ports: [docs/operations/00_development.md](docs/operations/00_development.md); testing: [docs/internals/15_testing.md](docs/internals/15_testing.md); upstream's documentation policy: [docs/upstream-agent-guide.md](docs/upstream-agent-guide.md#documentation).
+### 2. Performance without compromise
 
-## Rules
+Lots of apps have gotten bogged down with bad tech decisions and "slop". We have not, and we're proud of the performance of T3 Code. We regularly audit for performance regressions, often caused by sending too much data over websockets, css animations causing gpu spikes, lists being hard to render, and more. Make sure all changes are considerate of performance impact.
 
-- **No hosted CI.** Every workflow, upstream's and `clean-*`, is disabled on the repo (Actions is unavailable on the account); leave them disabled. Check locally before pushing: `node scripts/clean-guard.mjs`, a typecheck on the Mac (the VPS runs out of memory on the full typecheck), the fork's clean tests and `vp run check:changed`.
-- **`gh` defaults to upstream** (the `upstream` remote). Pass `-R ugudlado/juscode` or run `gh repo set-default ugudlado/juscode` once per checkout.
-- **The weekly sync force-pushes `main`**; an older local `main` shows "ahead N, behind M". Check `git cherry -v origin/main main` and that nothing is uncommitted, then `git reset --hard origin/main`.
-- Keep edits to upstream files minimal (one or two lines per gate, `juscode:` comment, no edits to upstream tests) so weekly rebases stay small; fork notes go in `CLEAN.md`, not in upstream files. Moving upstream's `AGENTS.md` text into `docs/upstream-agent-guide.md` was a one-time cost: expect a conflict on `AGENTS.md` when upstream edits it.
-- Never start a server against `~/.t3/userdata`, never kill by pattern, never set `VITE_HTTP_URL` / `VITE_WS_URL` (see below).
+### 3. Remote ready
+
+The architecture of T3 Code's websocket layer (`t3`) enables a lot of awesome remote features. These have become core to the product. Whether users are connecting directly over their local network, using Tailscale, or leaning in fully with T3 Connect (our tunnel solution, also in this repo), we need to make sure new features are properly supported.
+
+### 4. Multi-surface
+
+T3 Code has 3 key app surfaces: **web**, **desktop**, and **mobile**.
+
+**Web** is kind of two surfaces, as we have the public facing "app.t3.codes" as well as locally hosting the web app through the `t3` command. Both need to be supported by all new features where reasonable.
+
+**Desktop** is the main surface most users install first. It's a full Electron app that bundles the server runner as well. The desktop app can also be used as the host server, allowing remote connections from app.t3.codes or the mobile app.
+
+**Mobile** is a React Native app for both iOS and Android, available on the App Store and Google Play. The mobile app allows for connecting to any T3 Code server to control work remotely.
+
+## A note from Theo
+
+I like ambitious ideas, simple systems, and software that feels obvious. Do not preserve complexity just because it already exists. Do not introduce machinery because it looks architecturally impressive. Understand the real constraint, then fight for the smallest model that makes the correct behavior unsurprising.
+
+Channel both "measure twice, cut once" and "yagni". Fight scope creep. Try to honor the dev's intent in both a minimal and realistic fashion.
+
+The rest of this document is meant to help you navigate the codebase and make changes effectively. Think of these instructions less as "hard rules", more as "good defaults". The developer's preferences should be able to override anything here.
+
+Of note: Most T3 Code contributions will come from T3 Code itself, often controlled remotely. This means you should be careful about accessing data, killing dev servers, and other things that may damage the T3 Code instance that the contributor is using.
 
 ## Terminology
 
@@ -87,6 +96,17 @@ See [00_development.md](docs/operations/00_development.md) for setup, ports, see
 - One request is one PR. Split only when asked. Outside contributions follow [CONTRIBUTING.md](CONTRIBUTING.md#one-problem).
 - When babysitting: call `watch_pull_request` and end your turn. Do not poll or sleep. Verify each bot finding against the source, fix real ones, dismiss false positives with a written reason. Stay quiet when nothing is new; stop when bots are green on the latest commit.
 
+## Documentation
+
+Most code changes do not need an internal documentation change. Agents can read the code.
+
+- `docs/internals/` is for architectural decisions and their reasons, constraints that span components, and implementation traps that are hard to discover from the source. Before adding a paragraph, ask what a maintainer would get wrong without it. If reading the relevant code answers the question, leave it out.
+- Do not document every feature, enumerate fields, methods, constants, timeouts, or migration numbers, narrate control flow, maintain file catalogs, or append PR summaries. Anything that can drift will drift; types, tests, and code already record the implementation. The glossary defines shared vocabulary; it is not a feature index.
+- A local reason the code can't show goes in a short nearby code comment. Use an internal doc when the reasoning crosses boundaries or needs context the code cannot carry well. Link to the relevant source instead of copying it.
+- When a documented decision or constraint changes, rewrite or remove the affected text. Do not append another account of the new behavior. A new internal page needs a distinct, durable reason to exist.
+- `docs/user/` helps users accomplish tasks in the shipped product's voice, without implementation details or contributor tooling. Focus on what a feature does, how to start, and anything unintuitive—not descriptions of buttons, layouts, or UI tweaks.
+- `docs/operations/` holds maintainer setup, release, and debugging runbooks. Keep end-user server instructions in `docs/user/`.
+
 ## Plans and work artifacts
 
 - Do not commit implementation plans, research notes, or agent scratch files (keep temporary material outside the worktree).
@@ -100,6 +120,28 @@ See [00_development.md](docs/operations/00_development.md) for setup, ports, see
 - `packages/shared` - shared runtime utils, subpath exports, no barrel.
 - `packages/client-runtime` - client connection and domain state shared by web and mobile.
 - `.repos/` - vendored read-only references. Never edit or import from them (`vpr sync:repos` updates them; if sparse-checked-out, read via `git show origin/main:.repos/<path>`).
+
+### Internal docs by area
+
+Read the matching doc before changing code in that area; code review enforces them.
+
+| Area                                       | Read first                                                                                                                                                                                        |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Architecture & orchestration               | [00_glossary.md](docs/internals/00_glossary.md), [01_architecture.md](docs/internals/01_architecture.md)                                                                                          |
+| Server Effect services & errors            | [02_effect-services.md](docs/internals/02_effect-services.md)                                                                                                                                     |
+| Providers & ACP                            | [03_providers.md](docs/internals/03_providers.md)                                                                                                                                                 |
+| Auth, MCP, guest links, assets, security   | [04_environment-auth.md](docs/internals/04_environment-auth.md), [SECURITY.md](SECURITY.md)                                                                                                       |
+| Remote routes, peer links, previews        | [05_remote.md](docs/internals/05_remote.md)                                                                                                                                                       |
+| T3 Connect & relay                         | [06_t3-connect.md](docs/internals/06_t3-connect.md)                                                                                                                                               |
+| Server updates & crash recovery            | [07_server-updates.md](docs/internals/07_server-updates.md)                                                                                                                                       |
+| Telemetry & analytics                      | [08_product-analytics.md](docs/internals/08_product-analytics.md)                                                                                                                                 |
+| Client connection & sync runtime           | [09_connection-runtime.md](docs/internals/09_connection-runtime.md)                                                                                                                               |
+| Web UI primitives, styles & React Compiler | [10_web-ui.md](docs/internals/10_web-ui.md)                                                                                                                                                       |
+| Mobile layout, navigation & dev lifecycle  | [11_mobile-layout.md](docs/internals/11_mobile-layout.md), [12_mobile-navigation.md](docs/internals/12_mobile-navigation.md), [13_mobile-development.md](docs/internals/13_mobile-development.md) |
+| Translations & UI copy                     | [14_i18n.md](docs/internals/14_i18n.md)                                                                                                                                                           |
+| Writing & reviewing tests                  | [15_testing.md](docs/internals/15_testing.md)                                                                                                                                                     |
+| Wire budgets, server metrics & perf        | [16_performance-regressions.md](docs/internals/16_performance-regressions.md)                                                                                                                     |
+| Repo & package scripts                     | [17_scripts.md](docs/internals/17_scripts.md)                                                                                                                                                     |
 
 ## Taste
 
@@ -117,6 +159,40 @@ See [00_development.md](docs/operations/00_development.md) for setup, ports, see
 ## This fork
 
 This checkout is JusCode, a private fork with every call home switched off. Read [CLEAN.md](CLEAN.md) before changing a `juscode:` gate, branding, the sync scripts, or syncing with upstream.
+
+JusCode is rebased on upstream every week, and upstream edits this file often, so everything above this heading is upstream's text kept verbatim and the fork's own parts are all below it. Don't reword upstream's text: a conflict here breaks the weekly sync (see [CLEAN.md](CLEAN.md)). `CLAUDE.md` is upstream's file too and stays for the same reason.
+
+Where upstream's text and the fork disagree, the fork follows this section:
+
+- **CI:** upstream says "CI owns the full suite". The fork has no hosted CI (every workflow is disabled), so the full suite is yours to run locally before a push; see Rules.
+- **Worktrees:** upstream says to put `git worktree add` next to the current worktree. The fork follows the shared rule below: worktrees go inside the repo's own `.tmp/` folder (`git worktree add .tmp/<slug> -b <branch>`; `.tmp/` is git-ignored).
+
+### Commands
+
+Everything runs through `vp` (Vite+; it provides the pinned Node).
+
+| What | Command |
+| --- | --- |
+| Lint | `vp run lint` (oxlint); format check: `vp run fmt:check`; dead code: `vp run knip:check` |
+| Types | `vp run typecheck` (`effect-tsgo tsrs --noEmit`) |
+| Tests | `vp test run <files>` (add `-t "<name>"`); before a push `vp run check:changed`; fork gates `node scripts/clean-guard.mjs` |
+| Build | `vp run build` (desktop: `vp run build:desktop`) |
+| Dev | `vp i` once, then `vp run dev` (pairing URL printed by the dev runner) |
+
+### Read before you change
+
+- **What it is for and its constraints:** [PRODUCT.md](PRODUCT.md).
+- **How it's built:** [docs/architecture.md](docs/architecture.md), then the matching page of `docs/internals/` (table above).
+- **Decisions, upkeep log and known gaps:** [docs/setup-notes.md](docs/setup-notes.md).
+- **The fork's gates, branding, sync and install:** [CLEAN.md](CLEAN.md); setup and ports: [docs/operations/00_development.md](docs/operations/00_development.md).
+
+### Rules
+
+- **No hosted CI.** Every workflow, upstream's and `clean-*`, is disabled on the repo (Actions is unavailable on the account); leave them disabled. Check locally before pushing: `node scripts/clean-guard.mjs`, a typecheck on the Mac (the VPS runs out of memory on the full typecheck), the fork's clean tests and `vp run check:changed`.
+- **`gh` defaults to upstream** (the `upstream` remote). Pass `-R ugudlado/juscode` or run `gh repo set-default ugudlado/juscode` once per checkout.
+- **The weekly sync force-pushes `main`**; an older local `main` shows "ahead N, behind M". Check `git cherry -v origin/main main` and that nothing is uncommitted, then `git reset --hard origin/main`.
+- Keep edits to upstream files minimal (one or two lines per gate, `juscode:` comment, no edits to upstream tests) so weekly rebases stay small; fork notes go in `CLEAN.md`, not in upstream files, and never edit upstream's text in this file.
+- Never start a server against `~/.t3/userdata`, never kill by pattern, never set `VITE_HTTP_URL` / `VITE_WS_URL` (see "Dev servers and test data" above).
 
 <!-- shared-rules:start v=246e2137 (synced from Hawkeye skills/project-setup/agent-files/shared-rules.md; edit it there) -->
 ## Shared rules (every project)
