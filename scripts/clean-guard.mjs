@@ -25,6 +25,7 @@ const GATES = {
   UPSTREAM_TRIAGE_ENABLED: "false",
   NPM_RELEASE_LOOKUP_ENABLED: "false",
   UPSTREAM_HOSTED_APP_ENABLED: "false",
+  PROVIDER_UPDATE_CHECK_ENABLED: "false",
   RELEASE_REPOSITORY: '"ugudlado/juscode"',
 };
 
@@ -49,6 +50,13 @@ const PATCHES = {
   "apps/web/src/hostedPairing.ts": 1,
   "packages/shared/src/connectAuth.ts": 1,
   "packages/shared/src/providerAuthReturnUrl.ts": 1,
+  "apps/server/src/auth/ServerSecretStore.ts": 1,
+  "apps/server/src/server.ts": 1,
+  "apps/server/src/cloud/npmRelease.ts": 1,
+  "packages/provider-core/src/server/maintenanceResolver.ts": 1,
+  "packages/client-runtime/src/work-log/toolPresentation.ts": 1,
+  "apps/mobile/src/features/pull-requests/pullRequestMediaSource.ts": 1,
+  "scripts/install.ps1": 2,
 };
 
 // File -> [call, the only form it may take]. These stop calls home whose URLs are built in code, out of the host
