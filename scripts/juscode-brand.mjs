@@ -16,6 +16,9 @@ const RULES = [
   ["T3 Code", "JusCode"],
   ["`t3 ", "`juscode "],
   ["`t3`", "`juscode`"],
+  // Inside a template literal the backticks are escaped.
+  ["\\`t3 ", "\\`juscode "],
+  ["\\`t3\\`", "\\`juscode\\`"],
 ];
 
 // Files whose "T3 Code" is data, not copy: old profile names, the shim marker, Windows process names.
@@ -106,7 +109,7 @@ const EDITS = [
 const I18N_APPS = {
   "apps/web": ["node_modules/.bin/gt", "generate"],
   "apps/mobile": ["node_modules/.bin/gt", "generate"],
-  "apps/desktop": [process.execPath, "scripts/i18n-generate.mjs"],
+  "apps/desktop": ["node_modules/.bin/gt", "generate"],
 };
 
 const git = (...args) =>
