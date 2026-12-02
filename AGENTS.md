@@ -159,3 +159,92 @@ Read the matching doc before changing code in that area; code review enforces th
 ## This fork
 
 This checkout is JusCode, a private fork with every call home switched off. Read [CLEAN.md](CLEAN.md) before changing a `juscode:` gate, branding, the sync scripts, or syncing with upstream.
+
+JusCode is rebased on upstream every week, and upstream edits this file often, so everything above this heading is upstream's text kept verbatim and the fork's own parts are all below it. Don't reword upstream's text: a conflict here breaks the weekly sync (see [CLEAN.md](CLEAN.md)). `CLAUDE.md` is upstream's file too and stays for the same reason.
+
+Where upstream's text and the fork disagree, the fork follows this section:
+
+- **CI:** upstream says "CI owns the full suite". The fork has no hosted CI (every workflow is disabled), so the full suite is yours to run locally before a push; see Rules.
+- **Worktrees:** upstream says to put `git worktree add` next to the current worktree. The fork follows the shared rule below: worktrees go inside the repo's own `.tmp/` folder (`git worktree add .tmp/<slug> -b <branch>`; `.tmp/` is git-ignored).
+
+### Commands
+
+Everything runs through `vp` (Vite+; it provides the pinned Node).
+
+| What | Command |
+| --- | --- |
+| Lint | `vp run lint` (oxlint); format check: `vp run fmt:check`; dead code: `vp run knip:check` |
+| Types | `vp run typecheck` (`effect-tsgo tsrs --noEmit`) |
+| Tests | `vp test run <files>` (add `-t "<name>"`); before a push `vp run check:changed`; fork gates `node scripts/clean-guard.mjs` |
+| Build | `vp run build` (desktop: `vp run build:desktop`) |
+| Dev | `vp i` once, then `vp run dev` (pairing URL printed by the dev runner) |
+
+### Read before you change
+
+- **What it is for and its constraints:** [PRODUCT.md](PRODUCT.md).
+- **How it's built:** [docs/architecture.md](docs/architecture.md), then the matching page of `docs/internals/` (table above).
+- **Decisions, upkeep log and known gaps:** [docs/setup-notes.md](docs/setup-notes.md).
+- **The fork's gates, branding, sync and install:** [CLEAN.md](CLEAN.md); setup and ports: [docs/operations/00_development.md](docs/operations/00_development.md).
+
+### Rules
+
+- **No hosted CI.** Every workflow, upstream's and `clean-*`, is disabled on the repo (Actions is unavailable on the account); leave them disabled. Check locally before pushing: `node scripts/clean-guard.mjs`, a typecheck on the Mac (the VPS runs out of memory on the full typecheck), the fork's clean tests and `vp run check:changed`.
+- **`gh` defaults to upstream** (the `upstream` remote). Pass `-R ugudlado/juscode` or run `gh repo set-default ugudlado/juscode` once per checkout.
+- **The weekly sync force-pushes `main`**; an older local `main` shows "ahead N, behind M". Check `git cherry -v origin/main main` and that nothing is uncommitted, then `git reset --hard origin/main`.
+- Keep edits to upstream files minimal (one or two lines per gate, `juscode:` comment, no edits to upstream tests) so weekly rebases stay small; fork notes go in `CLEAN.md`, not in upstream files, and never edit upstream's text in this file.
+- Never start a server against `~/.t3/userdata`, never kill by pattern, never set `VITE_HTTP_URL` / `VITE_WS_URL` (see "Dev servers and test data" above).
+
+<!-- shared-rules:start v=246e2137 (synced from Hawkeye skills/project-setup/agent-files/shared-rules.md; edit it there) -->
+## Shared rules (every project)
+
+Every repo carries the same copy of this section, so each one works on its own without user-global instructions. Don't edit it here: change the source in Hawkeye (`skills/project-setup/agent-files/shared-rules.md`) and sync it to the repos with `pnpm agent-files`.
+
+### Memory
+
+- Shared memory is **Basic Memory** (MCP server `basic-memory`, project `memory`), used by Claude Code, Codex, pi and Hermes on every machine, so work can move between agents.
+- Before starting, search it for this repo (`bm_search`, then `bm_read` or `bm_context`). Recent sessions from other agents are there.
+- Save durable facts, decisions and preferences with `bm_write` into `<repo>/notes/` (the git repo's name; a worktree counts as its repo), or `global/notes/` when they aren't tied to one repo. Read first and update an existing note instead of adding a near-duplicate. Session notes are captured automatically; don't write them by hand.
+- Decisions and known gaps about this repo's own setup also go in `docs/setup-notes.md`.
+
+### Project docs
+
+Every repo has the same docs, and `AGENTS.md` links them under **Read before you change**:
+
+- `PRODUCT.md`: what the product is, who it's for, what it must and must never do. Product truth; read it before changing behaviour.
+- `docs/architecture.md`: how it's built: layers and where code goes, data flow, storage, integrations, and the decisions behind them.
+- `docs/setup-notes.md`: decisions about tooling, the upkeep log, known gaps.
+- `README.md`: how a person runs it.
+
+When a change alters what one of these says, update it in the same PR. Keep `AGENTS.md` to what an agent needs every session and link the rest.
+
+### How work is done
+
+- A change that ends in a PR follows the `develop` skill. The development skills (`explorer`, `designer`, `design-reviewer`, `developer`, `code-reviewer`, `qa-tester`, `learner`) live in `ugudlado/agent-skills` (`~/code/agent-skills`); improve them there, not in a copy.
+- New projects, setup gaps, security reviews and upkeep (PR triage, green checks, branch cleanup) follow Hawkeye's `skills/project-setup` skill.
+- Keep the main checkout on `main` with no uncommitted changes. Do branch work in a worktree inside the repo's own `.tmp/` folder (`git worktree add .tmp/<slug> -b <branch>`; `.tmp/` is git-ignored). Repo scratch files go in `.tmp/` too.
+- Commit, push, open or merge a PR only when asked. Run the repo's checks (the Commands above) before calling a PR ready; when the repo has no CI, paste the local results in the PR.
+- After a merge, delete the branch locally and on `origin`. When cleaning up, compare a branch's content with `main`: `git branch --merged` misses squash merges.
+- The repo is self-sufficient: the rules, plugins and MCP servers it needs are declared in it (`AGENTS.md`, `.claude/settings.json`, `.mcp.json`), not in user-global config. `AGENTS.md` is the one instruction file every agent reads; there is no `CLAUDE.md`.
+- Skills are installed per repo with `npx skills` and pinned in `skills-lock.json` (committed); `.agents/skills/` and the `.claude/skills/<name>` links are git-ignored. After cloning, and in each new `.tmp/<slug>` worktree (both folders are git-ignored), restore them with `npx -y skills@1.10.0 install -a claude-code codex -y`. Never install skills globally (`-g`).
+
+### Working rules
+
+- When a constraint is ambiguous (units, types, API shape), state your assumption before building.
+- Before a destructive or scope-expanding change (deleting files or branches, changing tracked config), say why and check there isn't a smaller fix.
+- Check versions, libraries and external APIs in their docs or on the web, not from memory. Before planning tests, check the test tooling is actually installed.
+- Secrets are never printed, logged or committed. Keep `.env*` ignored and an `.env.example` instead.
+- Flag a security issue outside the task's scope; don't fix it silently.
+- If you don't know, say so and say how you'd find out.
+- In a sandbox, `gh` and `git push` can fail with a TLS error (`x509: OSStatus -26276`), and tests that bind a local port fail when port binding is blocked. Re-run those outside the sandbox before calling it a bug.
+
+### Communication
+
+- Short by default, conclusions first. No filler. Don't play down technical risk.
+- Disagree when you have a reason, and say how sure you are. When something is unclear, ask one focused question.
+
+### Models
+
+- **Opus drives**: it orchestrates, plans, scopes, integrates and makes the decisions.
+- **Fable reviews**: plans before implementation, and code and PRs before merge.
+- **Smaller models execute**: Sonnet by default, Haiku for mechanical edits, Opus for judgment-heavy execution (cross-cutting refactors, tricky merges, subtle debugging). The driver checks their result (runs the checks, reads the diff) before committing.
+<!-- shared-rules:end -->
