@@ -77,7 +77,7 @@ feedback stays off unless you turn it on in Settings > Labs.
 - The GitHub workflows (`clean-sync.yml`, `clean-build.yml`) do the same in Actions. They stay
   off until you re-enable them (the sync needs the `SYNC_TOKEN` secret) to move builds to CI.
 - **The fork's CI is [`.github/workflows/clean-ci.yml`](./.github/workflows/clean-ci.yml)**, on
-  the self-hosted `spidey` runner (`runs-on: [self-hosted, spidey]`): clean guard, lint and the
+  a self-hosted repo runner labelled `gamada` (`runs-on: [self-hosted, gamada]`): clean guard, lint and the
   fork's clean tests in one job, the full typecheck in another. Upstream's workflows need runners
   and secrets the fork lacks and stay disabled. Fork workflows are named `clean-*`: that prefix is
   how the sync's "Turn off upstream workflows" step skips them, and upstream has no file of that

@@ -1,4 +1,4 @@
-# juscode: the fork's own checks, on the self-hosted `spidey` runner.
+# juscode: the fork's own checks, on a self-hosted repo runner labelled `gamada`.
 #
 # Upstream's workflows need Blacksmith, macOS and Windows runners and secrets this
 # fork does not have, and the daily sync turns them off. This file is the fork's:
@@ -24,7 +24,7 @@ concurrency:
 jobs:
   checks:
     name: Guard, lint and clean tests
-    runs-on: [self-hosted, spidey]
+    runs-on: [self-hosted, gamada]
     timeout-minutes: 30
     steps:
       - name: Checkout
@@ -66,7 +66,7 @@ jobs:
 
   typecheck:
     name: Typecheck
-    runs-on: [self-hosted, spidey]
+    runs-on: [self-hosted, gamada]
     timeout-minutes: 45
     steps:
       - name: Checkout

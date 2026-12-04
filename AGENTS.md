@@ -166,7 +166,7 @@ JusCode is rebased on upstream every week, and upstream edits this file often, s
 
 Where upstream's text and the fork disagree, the fork follows this section:
 
-- **CI:** upstream says "CI owns the full suite". The fork's only CI is `.github/workflows/clean-ci.yml` (guard, lint, clean tests, typecheck on the self-hosted `spidey` runner); upstream's workflows stay disabled, so the rest of the suite is yours to run locally before a push; see Rules.
+- **CI:** upstream says "CI owns the full suite". The fork's only CI is `.github/workflows/clean-ci.yml` (guard, lint, clean tests, typecheck on a self-hosted repo runner labelled `gamada`); upstream's workflows stay disabled, so the rest of the suite is yours to run locally before a push; see Rules.
 - **Worktrees:** upstream says to put `git worktree add` next to the current worktree. The fork follows the shared rule below: worktrees go inside the repo's own `.tmp/` folder (`git worktree add .tmp/<slug> -b <branch>`; `.tmp/` is git-ignored).
 
 ### Commands
