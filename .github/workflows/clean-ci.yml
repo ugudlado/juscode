@@ -30,7 +30,10 @@ jobs:
       - name: Checkout
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0 (upstream's pin; v7's submodule cleanup fails on .repos/ gitlinks)
         with:
-          persist-credentials: false
+          # Default true, as upstream: with false, checkout's auth cleanup runs `git submodule foreach`
+          # right away and fails on the .repos/ gitlinks. The token is read-only and the runner
+          # empties the checkout after the job.
+          persist-credentials: true
           sparse-checkout: |
             /*
             !/.repos/
@@ -72,7 +75,10 @@ jobs:
       - name: Checkout
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0 (upstream's pin; v7's submodule cleanup fails on .repos/ gitlinks)
         with:
-          persist-credentials: false
+          # Default true, as upstream: with false, checkout's auth cleanup runs `git submodule foreach`
+          # right away and fails on the .repos/ gitlinks. The token is read-only and the runner
+          # empties the checkout after the job.
+          persist-credentials: true
           sparse-checkout: |
             /*
             !/.repos/
