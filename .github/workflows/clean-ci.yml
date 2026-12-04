@@ -1,0 +1,103 @@
+# juscode: the fork's own checks, on a self-hosted repo runner labelled `gamada`.
+#
+# Upstream's workflows need Blacksmith, macOS and Windows runners and secrets this
+# fork does not have, and the daily sync turns them off. This file is the fork's:
+# its `clean-` prefix is how the sync tells fork workflows from upstream's and
+# leaves them on (see "Turn off upstream workflows" in clean-sync.yml). Upstream has
+# no file of this name, so rebases never touch it. No secrets are used.
+name: Clean CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Guard, lint and clean tests
+    runs-on: [self-hosted, gamada]
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0 (upstream's pin; v7's submodule cleanup fails on .repos/ gitlinks)
+        with:
+          # Default true, as upstream: with false, checkout's auth cleanup runs `git submodule foreach`
+          # right away and fails on the .repos/ gitlinks. The token is read-only and the runner
+          # empties the checkout after the job.
+          persist-credentials: true
+          sparse-checkout: |
+            /*
+            !/.repos/
+            !/apps/mobile/modules/t3-terminal/Vendor/**/*.a
+          sparse-checkout-cone-mode: false
+
+      - name: Use the runner temp dir
+        run: echo "TMPDIR=$RUNNER_TEMP" >> "$GITHUB_ENV"
+
+      # Same toolchain as upstream's setup-ci-deps: vp brings the pinned Node and pnpm.
+      - name: Setup Vite+
+        uses: voidzero-dev/setup-vp@250f29ce396baf5e8f24498e17c0dfdebabc26eb # v1.15.0
+        with:
+          node-version-file: package.json
+          cache: false
+          run-install: false
+
+      - name: Install dependencies
+        run: vp install
+
+      - name: Clean guard
+        run: node scripts/clean-guard.mjs
+
+      - name: Lint
+        run: vp run lint
+
+      # Only the fork's own tests, as scripts/clean-vps-sync.sh runs them: upstream's
+      # tests of what the fork turns off fail by design.
+      - name: Clean tests
+        run: |
+          vp test run apps/server/src/telemetry/clean apps/server/src/telemetry/clean-network \
+            packages/shared/src/cleanBuild apps/web/src/components/settings/pairingUrls.juscode
+
+  typecheck:
+    name: Typecheck
+    runs-on: [self-hosted, gamada]
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0 (upstream's pin; v7's submodule cleanup fails on .repos/ gitlinks)
+        with:
+          # Default true, as upstream: with false, checkout's auth cleanup runs `git submodule foreach`
+          # right away and fails on the .repos/ gitlinks. The token is read-only and the runner
+          # empties the checkout after the job.
+          persist-credentials: true
+          sparse-checkout: |
+            /*
+            !/.repos/
+            !/apps/mobile/modules/t3-terminal/Vendor/**/*.a
+          sparse-checkout-cone-mode: false
+
+      - name: Use the runner temp dir
+        run: echo "TMPDIR=$RUNNER_TEMP" >> "$GITHUB_ENV"
+
+      - name: Setup Vite+
+        uses: voidzero-dev/setup-vp@250f29ce396baf5e8f24498e17c0dfdebabc26eb # v1.15.0
+        with:
+          node-version-file: package.json
+          cache: false
+          run-install: false
+
+      - name: Install dependencies
+        run: vp install
+
+      # One package at a time: the full typecheck runs out of memory on small hosts.
+      - name: Typecheck
+        run: vp run -r --concurrency-limit 1 typecheck

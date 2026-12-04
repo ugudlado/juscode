@@ -166,20 +166,20 @@ JusCode is rebased on upstream every week, and upstream edits this file often, s
 
 Where upstream's text and the fork disagree, the fork follows this section:
 
-- **CI:** upstream says "CI owns the full suite". The fork has no hosted CI (every workflow is disabled), so the full suite is yours to run locally before a push; see Rules.
+- **CI:** upstream says "CI owns the full suite". The fork's only CI is `.github/workflows/clean-ci.yml` (guard, lint, clean tests, typecheck on a self-hosted repo runner labelled `gamada`); upstream's workflows stay disabled, so the rest of the suite is yours to run locally before a push; see Rules.
 - **Worktrees:** upstream says to put `git worktree add` next to the current worktree. The fork follows the shared rule below: worktrees go inside the repo's own `.tmp/` folder (`git worktree add .tmp/<slug> -b <branch>`; `.tmp/` is git-ignored).
 
 ### Commands
 
 Everything runs through `vp` (Vite+; it provides the pinned Node).
 
-| What | Command |
-| --- | --- |
-| Lint | `vp run lint` (oxlint); format check: `vp run fmt:check`; dead code: `vp run knip:check` |
-| Types | `vp run typecheck` (`effect-tsgo tsrs --noEmit`) |
+| What  | Command                                                                                                                    |
+| ----- | -------------------------------------------------------------------------------------------------------------------------- |
+| Lint  | `vp run lint` (oxlint); format check: `vp run fmt:check`; dead code: `vp run knip:check`                                   |
+| Types | `vp run typecheck` (`effect-tsgo tsrs --noEmit`)                                                                           |
 | Tests | `vp test run <files>` (add `-t "<name>"`); before a push `vp run check:changed`; fork gates `node scripts/clean-guard.mjs` |
-| Build | `vp run build` (desktop: `vp run build:desktop`) |
-| Dev | `vp i` once, then `vp run dev` (pairing URL printed by the dev runner) |
+| Build | `vp run build` (desktop: `vp run build:desktop`)                                                                           |
+| Dev   | `vp i` once, then `vp run dev` (pairing URL printed by the dev runner)                                                     |
 
 ### Read before you change
 
@@ -190,13 +190,14 @@ Everything runs through `vp` (Vite+; it provides the pinned Node).
 
 ### Rules
 
-- **No hosted CI.** Every workflow, upstream's and `clean-*`, is disabled on the repo (Actions is unavailable on the account); leave them disabled. Check locally before pushing: `node scripts/clean-guard.mjs`, a typecheck on the Mac (the VPS runs out of memory on the full typecheck), the fork's clean tests and `vp run check:changed`.
+- **CI is `clean-ci.yml` only.** Upstream's workflows and `clean-sync`/`clean-build` are disabled on the repo; leave them disabled, and add fork workflows as `clean-*` files (the sync keeps those on), never by editing upstream's. Beyond what `clean-ci.yml` runs, check locally before pushing: `node scripts/clean-guard.mjs`, a typecheck on the Mac (the VPS runs out of memory on the full typecheck), the fork's clean tests and `vp run check:changed`.
 - **`gh` defaults to upstream** (the `upstream` remote). Pass `-R ugudlado/juscode` or run `gh repo set-default ugudlado/juscode` once per checkout.
 - **The weekly sync force-pushes `main`**; an older local `main` shows "ahead N, behind M". Check `git cherry -v origin/main main` and that nothing is uncommitted, then `git reset --hard origin/main`.
 - Keep edits to upstream files minimal (one or two lines per gate, `juscode:` comment, no edits to upstream tests) so weekly rebases stay small; fork notes go in `CLEAN.md`, not in upstream files, and never edit upstream's text in this file.
 - Never start a server against `~/.t3/userdata`, never kill by pattern, never set `VITE_HTTP_URL` / `VITE_WS_URL` (see "Dev servers and test data" above).
 
 <!-- shared-rules:start v=246e2137 (synced from Hawkeye skills/project-setup/agent-files/shared-rules.md; edit it there) -->
+
 ## Shared rules (every project)
 
 Every repo carries the same copy of this section, so each one works on its own without user-global instructions. Don't edit it here: change the source in Hawkeye (`skills/project-setup/agent-files/shared-rules.md`) and sync it to the repos with `pnpm agent-files`.
@@ -249,4 +250,5 @@ When a change alters what one of these says, update it in the same PR. Keep `AGE
 - **Opus drives**: it orchestrates, plans, scopes, integrates and makes the decisions.
 - **Fable reviews**: plans before implementation, and code and PRs before merge.
 - **Smaller models execute**: Sonnet by default, Haiku for mechanical edits, Opus for judgment-heavy execution (cross-cutting refactors, tricky merges, subtle debugging). The driver checks their result (runs the checks, reads the diff) before committing.
+
 <!-- shared-rules:end -->

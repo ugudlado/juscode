@@ -74,8 +74,14 @@ feedback stays off unless you turn it on in Settings > Labs.
   typecheck, the fork's tests and a strict rename, pushes, builds the linux-x64 server, publishes
   release `v<version>` and installs it there. A conflict or a failed check pushes nothing and
   opens an issue, or comments on the one already open.
-- The GitHub workflows (`clean-sync.yml`, `clean-build.yml`) do the same in Actions. They are
-  turned off while Actions is unavailable on the account; re-enable them to move builds to CI.
+- The GitHub workflows (`clean-sync.yml`, `clean-build.yml`) do the same in Actions. They stay
+  off until you re-enable them (the sync needs the `SYNC_TOKEN` secret) to move builds to CI.
+- **The fork's CI is [`.github/workflows/clean-ci.yml`](./.github/workflows/clean-ci.yml)**, on
+  a self-hosted repo runner labelled `gamada` (`runs-on: [self-hosted, gamada]`): clean guard, lint and the
+  fork's clean tests in one job, the full typecheck in another. Upstream's workflows need runners
+  and secrets the fork lacks and stay disabled. Fork workflows are named `clean-*`: that prefix is
+  how the sync's "Turn off upstream workflows" step skips them, and upstream has no file of that
+  name, so rebases never conflict on it. Never edit an upstream workflow; add a `clean-*` one.
 
 Upstream's own tests of the behaviour the fork turns off are left untouched, so they fail when
 the full suite runs; the sync runs only the fork's tests. `apps/server/src/telemetry/clean.test.ts`,
