@@ -76,6 +76,10 @@ feedback stays off unless you turn it on in Settings > Labs.
   typecheck, the fork's tests and a strict rename, pushes, builds the linux-x64 server, publishes
   release `v<version>` and installs it there. A conflict or a failed check pushes nothing and
   opens an issue, or comments on the one already open.
+- [`.orchestrator/juscode`](./.orchestrator/juscode/README.md) is the full sync and release as an
+  orchestrator workflow, run from the Mac: an upstream summary, the rebase and checks, an
+  independent audit for data leaving the machine, your approval, then the VPS release, the
+  Android and macOS builds, and the Mac install after a second approval.
 - The GitHub workflows (`clean-sync.yml`, `clean-build.yml`) do the same in Actions. They are
   turned off while Actions is unavailable on the account; re-enable them to move builds to CI.
 

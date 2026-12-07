@@ -1,0 +1,11 @@
+id: check-upstream
+version: 1
+kind: exec
+run: script.sh
+tools: [shell.run, git.fetch, fs.write]
+side_effects: []
+in: {}
+out:
+  upstream: { artifact: upstream.json }
+  behind: { type: number }
+  up_to_date: { type: boolean }
