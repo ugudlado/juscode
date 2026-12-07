@@ -1,0 +1,11 @@
+id: upload-apk
+version: 1
+kind: exec
+run: script.sh
+tools: [shell.run]
+side_effects: [write:remote]
+in:
+  release: { artifact: release.json }
+  vps: { artifact: vps-release.json }
+out:
+  uploaded: { type: boolean }

@@ -1,0 +1,11 @@
+id: install-mac
+version: 1
+kind: exec
+run: script.sh
+tools: [shell.run]
+side_effects: [write:workspace]
+in:
+  release: { artifact: release.json }
+out:
+  app_version: { type: string }
+  service: { type: string }

@@ -1,0 +1,11 @@
+id: release-vps
+version: 1
+kind: exec
+run: script.sh
+tools: [shell.run, fs.write]
+side_effects: [write:remote]
+in:
+  sync: { artifact: sync.json }
+out:
+  vps: { artifact: vps-release.json }
+  version: { type: string }

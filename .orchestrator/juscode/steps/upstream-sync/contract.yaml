@@ -1,0 +1,16 @@
+id: upstream-sync
+version: 1
+kind: judgment
+prompt: SKILL.md
+max_turns: 200
+tools:
+  [fs.read, fs.write, fs.list, shell.run, shell.test, git.fetch, git.diff, git.status, git.commit]
+side_effects: [write:git]
+in:
+  upstream: { artifact: upstream.json }
+  worktree: { artifact: sync-worktree.json }
+  audit: { artifact: security-audit.md, optional: true }
+out:
+  sync_report: { artifact: sync-report.md }
+  sync: { artifact: sync.json }
+  verdict: { type: enum, values: [ready, await_input] }
