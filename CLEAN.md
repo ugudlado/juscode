@@ -74,15 +74,17 @@ feedback stays off unless you turn it on in Settings > Labs.
   survived and is still used, and fails on any new or moved reference to a telemetry SDK, an
   analytics or tracing host, or another tool's login file, and on any network host not yet in
   `scripts/clean-guard.hosts.json`. Accept reviewed, safe ones with `node scripts/clean-guard.mjs --update`.
-- [`scripts/clean-vps-sync.sh`](./scripts/clean-vps-sync.sh) runs weekly (Sunday 03:30 IST) from cron on the Linux build
-  host. It restarts itself from the newest fork commit, rebases onto upstream, runs the guard, a
-  typecheck, the fork's tests and a strict rename, pushes, builds the linux-x64 server, publishes
-  release `v<version>` and installs it there. A conflict or a failed check pushes nothing and
-  opens an issue, or comments on the one already open.
-- [`.orchestrator/juscode`](./.orchestrator/juscode/README.md) is the full sync and release as an
-  orchestrator workflow, run from the Mac: an upstream summary, the rebase and checks, an
-  independent audit for data leaving the machine, your approval, then the VPS release, the
-  Android and macOS builds, and the Mac install after a second approval.
+- [`.orchestrator/juscode`](./.orchestrator/juscode/README.md) is the weekly sync and release, an
+  orchestrator workflow that a JusCode scheduled task on the Mac starts every Sunday at 10:00 IST:
+  an upstream summary, the rebase and checks, an independent audit for data leaving the machine,
+  your approval, then the VPS release, the Android and macOS builds, and the Mac install after a
+  second approval. Each run opens its own thread and waits there for your approvals.
+- [`scripts/clean-vps-sync.sh`](./scripts/clean-vps-sync.sh) is the older unattended sync on the
+  Linux build host, no longer on cron. It restarts itself from the newest fork commit, rebases
+  onto upstream, runs the guard, a typecheck, the fork's tests and a strict rename, pushes, builds
+  the linux-x64 server, publishes release `v<version>` and installs it there. A conflict or a
+  failed check pushes nothing and opens an issue, or comments on the one already open. The
+  workflow's `release-vps` step runs a copy of it without the rebase and the typecheck (both done on the Mac).
 - The GitHub workflows (`clean-sync.yml`, `clean-build.yml`) do the same in Actions. They are
   turned off while Actions is unavailable on the account; re-enable them to move builds to CI.
 
@@ -102,8 +104,8 @@ service keeps upstream's internal name (`t3code.service` on Linux, `com.t3tools.
 on macOS) because upstream's server code looks for it by that name.
 
 - **Linux server:** `scripts/clean-update-server.sh` (needs `gh` with access to this repo) installs
-  the newest release and repoints the background service at it. The weekly sync does this on the
-  build host. The in-app "Update server" button cannot reach a private repo.
+  the newest release and repoints the background service at it. The weekly release does this on
+  the build host. The in-app "Update server" button cannot reach a private repo.
 - **macOS, headless:** `scripts/clean-build-mac-server.sh` builds the darwin-arm64 server and
   installs it as `juscode`. Run `juscode service install` once to start it at login. Then turn off
   **Settings > Local environment** in the desktop app and pair the app to the service, so the
@@ -137,8 +139,8 @@ on macOS) because upstream's server code looks for it by that name.
 - **The sync force-pushes `main`.** A checkout with an older `main` shows "ahead N, behind M" with
   older copies of the same `juscode:` commits. Check `git cherry -v origin/main main` and that
   nothing is uncommitted, then `git reset --hard origin/main`.
-- **A failed sync opens or comments on the "Upstream sync needs attention" issue.** The usual
-  stop is the guard: a new host or login-file reference that upstream added. Review it, gate it
+- **A failed sync stops the workflow in its thread** (or, from `clean-vps-sync.sh`, opens or
+  comments on the "Upstream sync needs attention" issue). The usual stop is the guard: a new host or login-file reference that upstream added. Review it, gate it
   if it calls home, and accept it with `--update` only if it is inert.
 - **Measure a sync without a checkout.** `git merge-tree --write-tree --name-only upstream/main
   origin/main` lists the files that conflict. To run the guard on the result, check the tree out
