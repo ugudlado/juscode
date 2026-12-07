@@ -30,7 +30,6 @@ for f in favicon-16x16.png favicon-32x32.png apple-touch-icon.png icon-192x192.p
 done
 glyph apps/mobile/assets/android-icon-foreground.png 432 208 216 216
 glyph apps/mobile/assets/android-icon-mark.png 432 279 216 214
-glyph apps/mobile/assets/android-splash-icon-prod.png 1152 553 576 576
 glyph apps/mobile/assets/android-notification-icon.png 96 64 48 48
 # Icon Composer layer (macOS 26 / iOS): the glyph alone, same 128 canvas as upstream's text.svg.
 mkdir -p "$out/assets/prod/app-icon.icon/Assets" && cp src/mark.svg "$out/assets/prod/app-icon.icon/Assets/text.svg"
