@@ -4,11 +4,20 @@
     "expo-ota": 1,
     "t3-cloud": 3
   },
+  "apps/server/src/mcp/AgentMcpServers.ts": {
+    "login-file": 2
+  },
+  "apps/server/src/mcp/McpServerIcons.ts": {
+    "axiom": 2
+  },
+  "apps/server/src/provider/CodexCliAuth.ts": {
+    "login-file": 1
+  },
   "apps/server/src/provider/Drivers/ClaudeSkills.ts": {
     "login-file": 1
   },
   "apps/server/src/provider/Drivers/CodexDriver.ts": {
-    "login-file": 3
+    "login-file": 4
   },
   "apps/server/src/provider/Drivers/CodexHomeLayout.ts": {
     "login-file": 4
