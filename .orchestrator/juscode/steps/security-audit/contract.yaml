@@ -1,0 +1,14 @@
+id: security-audit
+version: 1
+kind: judgment
+prompt: SKILL.md
+max_turns: 120
+tools: [fs.read, fs.write, fs.list, shell.run, git.diff]
+side_effects: []
+in:
+  upstream: { artifact: upstream.json }
+  worktree: { artifact: sync-worktree.json }
+  sync: { artifact: sync.json }
+out:
+  audit: { artifact: security-audit.md }
+  verdict: { type: enum, values: [pass, needs_work], fail_on: [needs_work] }

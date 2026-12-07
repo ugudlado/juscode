@@ -1,0 +1,11 @@
+id: summarize-upstream
+version: 1
+kind: judgment
+prompt: SKILL.md
+max_turns: 30
+tools: [fs.read, fs.write, shell.run, git.diff]
+side_effects: []
+in:
+  upstream: { artifact: upstream.json }
+out:
+  summary: { artifact: upstream-summary.md }

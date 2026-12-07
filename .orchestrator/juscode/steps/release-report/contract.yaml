@@ -1,0 +1,15 @@
+id: release-report
+version: 1
+kind: exec
+run: script.sh
+tools: [fs.read, fs.write]
+side_effects: []
+in:
+  upstream: { artifact: upstream.json }
+  sync: { artifact: sync.json, optional: true }
+  vps: { artifact: vps-release.json, optional: true }
+  release: { artifact: release.json, optional: true }
+  summary: { artifact: upstream-summary.md, optional: true }
+  audit: { artifact: security-audit.md, optional: true }
+out:
+  report: { artifact: release-report.md }
