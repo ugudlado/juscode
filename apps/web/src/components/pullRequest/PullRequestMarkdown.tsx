@@ -1,6 +1,7 @@
 import { T, useGT, Var } from "gt-react";
 import { ExternalLinkIcon, PaperclipIcon } from "lucide-react";
 import { useAtomValue } from "@effect/atom-react";
+import { isAllowedRemoteImageUrl } from "@t3tools/shared/cleanBuild";
 import { markdownImageSourceFragment } from "@t3tools/client-runtime/markdown-images";
 import { makePullRequestMediaKindAtom } from "@t3tools/client-runtime/pull-request-markdown";
 import { sourceControlClients } from "@t3tools/client-runtime/source-control-clients";
@@ -218,6 +219,15 @@ function PullRequestBodySegmentView({
       />
     );
   }
+  // juscode: a video from a host the user didn't allow stays a link, fetched only on click.
+  if (!isAllowedRemoteImageUrl(segment.url))
+    return (
+      <PullRequestAttachmentLink
+        attachmentUrl={segment.url}
+        sourceControlHostLabel={undefined}
+        label={segment.label}
+      />
+    );
   return (
     <MediaVideoPlayer
       key={`${segment.id}:${segment.url}`}

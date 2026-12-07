@@ -30,8 +30,10 @@ Also gated off:
   each build is used. Delete `model-manifest.json` in the T3 state dir once if an older build cached one.
 - **Favicons**: no Google favicon proxy and no `/favicon.ico` fetch from each site an agent visited.
 - **Remote images in chat and PR markdown** load only from GitHub and the tailnet (`*.ts.net`),
-  so a link in agent output cannot act as a tracking pixel. On mobile this covers PR description
-  images and videos too (`apps/mobile/src/features/pull-requests/pullRequestMediaSource.ts`).
+  so a link in agent output cannot act as a tracking pixel. PR description videos follow the same
+  rule on web (`apps/web/src/components/pullRequest/PullRequestMarkdown.tsx`; other hosts show a
+  link) and on mobile (`apps/mobile/src/features/pull-requests/pullRequestMediaSource.ts`).
+  `apps/mobile-nitro` has no gates; it is safe only because the fork does not build it.
 - **Tool and connector logos** go through the same host list
   (`packages/client-runtime/src/work-log/toolPresentation.ts`). Claude Code labels claude.ai
   connector tools with Google favicon URLs, which would tell Google each connector you use.
