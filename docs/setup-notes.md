@@ -5,7 +5,7 @@ Decisions about juscode's tooling and checks, the upkeep log, and gaps that are 
 ## 2026-12-02: agent docs
 
 - `AGENTS.md` and this file follow Hawkeye's agent-files standard; `.tmp/` is git-ignored for worktrees.
-- `AGENTS.md` is upstream's file, so upstream's text is kept verbatim and the fork's parts (Commands, Read before you change, Rules, the contradictions with upstream) are appended inside the `## This fork` section at the end, followed by the synced shared rules. Any other layout would conflict in the weekly rebase, which breaks the cron sync (see `CLEAN.md`). Where upstream says "CI owns the full suite" the fork has no hosted CI, and upstream's worktree placement loses to the shared `.tmp/` rule; both are noted in that section.
+- `AGENTS.md` is upstream's file, so upstream's text is kept verbatim and the fork's parts (Commands, Read before you change, Rules, the contradictions with upstream) are appended inside the `## This fork` section at the end, followed by the synced shared rules. Any other layout would conflict in the weekly rebase, which breaks the weekly sync (see `CLEAN.md`). Where upstream says "CI owns the full suite" the fork has no hosted CI, and upstream's worktree placement loses to the shared `.tmp/` rule; both are noted in that section.
 - `CLAUDE.md` is kept (`@AGENTS.md`) on purpose, for the same reason: it is upstream's file and deleting it would conflict. Hawkeye's agent-files audit flags it; that gap is accepted.
 - `docs/architecture.md` is a map over upstream's `docs/internals/01_architecture.md` (kept in place so upstream links and rebases don't break). `PRODUCT.md` is new.
 - Skills installed per repo (`skills-lock.json` is new here, committed); none had a dead source.
