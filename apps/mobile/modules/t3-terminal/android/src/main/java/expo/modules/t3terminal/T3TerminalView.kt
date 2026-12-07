@@ -1,8 +1,12 @@
 package expo.modules.t3terminal
 
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Context
 import android.graphics.Color
 import android.graphics.Typeface
+import android.os.Handler
+import android.os.Looper
 import android.text.Editable
 import android.text.InputType
 import android.text.TextWatcher
@@ -65,6 +69,8 @@ class T3TerminalView(context: Context, appContext: AppContext) : ExpoView(contex
   private var terminalHandle = 0L
   private var fedBuffer = ""
   private var streamedOutput: TerminalOutputBuffer? = null
+  private val clipboardScanner = TerminalOsc52Scanner()
+  private val mainHandler = Handler(Looper.getMainLooper())
   private var cols = 0
   private var rows = 0
   private var cellSize = 0 to 0
@@ -435,7 +441,10 @@ class T3TerminalView(context: Context, appContext: AppContext) : ExpoView(contex
     }
     val suffix = initialBuffer.substring(fedBuffer.length)
     if (suffix.isNotEmpty()) {
-      emitResponse(GhosttyBridge.nativeFeed(terminalHandle, suffix.toByteArray(Charsets.UTF_8)))
+      // A first feed is history, not something a program just copied.
+      val bytes = suffix.toByteArray(Charsets.UTF_8)
+      if (fedBuffer.isNotEmpty()) copyOsc52Writes(bytes)
+      emitResponse(GhosttyBridge.nativeFeed(terminalHandle, bytes))
       // New output invalidates an active selection (matches the web drawer);
       // otherwise the copy toolbar drifts out of sync with the grid.
       if (terminalCanvas.hasActiveSelection()) {
@@ -454,8 +463,13 @@ class T3TerminalView(context: Context, appContext: AppContext) : ExpoView(contex
     output.write(bytes, reset)
     streamedOutput = output
     if (reset) {
+      // A reset carries history, so it is never scanned; only live chunks can copy.
+      clipboardScanner.reset()
       recreateTerminal()
-    } else if (terminalHandle != 0L) {
+      return
+    }
+    copyOsc52Writes(bytes)
+    if (terminalHandle != 0L) {
       feedOutput(bytes)
       renderSnapshot()
     }
@@ -467,6 +481,17 @@ class T3TerminalView(context: Context, appContext: AppContext) : ExpoView(contex
     if (terminalCanvas.hasActiveSelection()) {
       GhosttyBridge.nativeClearSelection(terminalHandle)
       terminalCanvas.resetSelectionState()
+    }
+  }
+
+  // libghostty-vt has no clipboard effect, so OSC 52 writes from tmux, vim or Claude Code are
+  // found here. Replayed output is not scanned, or recreating the terminal would copy old clips.
+  private fun copyOsc52Writes(data: ByteArray) {
+    val text = clipboardScanner.scan(data).lastOrNull() ?: return
+    mainHandler.post {
+      if (isCleanedUp) return@post
+      val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+      clipboard?.setPrimaryClip(ClipData.newPlainText("Terminal", text))
     }
   }
 
