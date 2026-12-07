@@ -1,0 +1,40 @@
+// juscode: a PR video loads only from an allowed host; any other host gets a link, not a player.
+import { EnvironmentId } from "@t3tools/contracts";
+import type { ReactNode } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { expect, it, vi } from "vite-plus/test";
+
+import { PullRequestMarkdown, PullRequestMarkdownContext } from "./PullRequestMarkdown";
+
+vi.mock("gt-react", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("gt-react")>()),
+  useGT: () => String.raw,
+  T: ({ children }: { children: ReactNode }) => children,
+  Var: ({ children }: { children: ReactNode }) => children,
+}));
+vi.mock("../ChatMarkdown", () => ({ default: () => null }));
+
+function renderBody(video: string) {
+  return renderToStaticMarkup(
+    <PullRequestMarkdownContext
+      value={{ extensions: {}, lineBreaks: false, threadRef: null, repository: null }}
+    >
+      <PullRequestMarkdown
+        text={`intro\n\n${video}\n`}
+        cwd="/repo"
+        environmentId={EnvironmentId.make("local")}
+      />
+    </PullRequestMarkdownContext>,
+  );
+}
+
+it("shows a video from a host the user did not allow as a link, not a player", () => {
+  const html = renderBody("https://tracker.example.com/pixel.mp4");
+  expect(html).toContain('href="https://tracker.example.com/pixel.mp4"');
+  expect(html).not.toContain("<video");
+});
+
+it("plays a video from an allowed host", () => {
+  const html = renderBody("https://box.tail1234.ts.net/demo.mp4");
+  expect(html).toContain('<video src="https://box.tail1234.ts.net/demo.mp4"');
+});

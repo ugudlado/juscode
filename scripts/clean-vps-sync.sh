@@ -79,7 +79,8 @@ if ! run pnpm exec vp run typecheck > "$work/typecheck.txt" 2>&1; then
 fi
 # Only the fork's own tests: upstream's tests of the behaviour the fork turns off fail by design.
 run pnpm exec vp test run apps/server/src/telemetry/clean apps/server/src/telemetry/clean-network \
-  packages/shared/src/cleanBuild apps/web/src/components/settings/pairingUrls.juscode > "$work/tests.txt" 2>&1 || fail "clean tests"
+  packages/shared/src/cleanBuild apps/web/src/components/settings/pairingUrls.juscode \
+  apps/web/src/components/pullRequest/PullRequestMarkdown.juscode > "$work/tests.txt" 2>&1 || fail "clean tests"
 # The rename must still find every anchor upstream had. It stays applied for the build below
 # (a push sends commits, not the working tree); the EXIT trap restores it.
 run node scripts/juscode-brand.mjs apply --strict > "$work/brand.txt" 2>&1 || fail "JusCode rename"
