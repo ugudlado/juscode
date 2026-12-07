@@ -57,7 +57,8 @@ const PATCHES = {
   "packages/client-runtime/src/work-log/toolPresentation.ts": 1,
   "apps/mobile/src/features/pull-requests/pullRequestMediaSource.ts": 1,
   "scripts/install.ps1": 2,
-  "apps/web/src/components/pullRequest/PullRequestMarkdown.tsx": 1,
+  "apps/web/src/components/pullRequest/PullRequestMarkdown.tsx": 2,
+  "apps/server/src/assets/AssetAccess.ts": 1,
 };
 
 // File -> [call, the only form it may take]. These stop calls home whose URLs are built in code, out of the host
