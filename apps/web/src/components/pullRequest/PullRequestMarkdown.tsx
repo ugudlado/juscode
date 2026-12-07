@@ -153,8 +153,10 @@ function PullRequestBodySegmentView({
       </div>
     );
   }
-  const hostMedia =
+  const claimed =
     segment.kind === "attachment" ? sourceControlClients.mediaUrl(segment.url, host) : null;
+  // juscode: host media the server would fetch on render comes only from allowed hosts.
+  const hostMedia = claimed && isAllowedRemoteImageUrl(claimed.fetchUrl) ? claimed : null;
   if (segment.kind === "markdown" || segment.media !== "video") {
     const markdown = (
       <ChatMarkdown

@@ -24,11 +24,11 @@ export interface PullRequestMediaLocation {
 }
 
 /**
- * juscode: PR media loads through the server (code host assets) or from an allowed host;
- * any other URL would let its host see the phone's IP, like a tracking pixel.
+ * juscode: PR media loads, through the server or directly, only from an allowed host; any other
+ * URL would let its host see the phone's or server's IP, like a tracking pixel.
  */
 export function isPullRequestMediaAllowed(url: string, host?: string): boolean {
-  return pullRequestMediaResource(url, "", undefined, host) !== null || isAllowedRemoteImageUrl(url);
+  return isAllowedRemoteImageUrl(pullRequestMediaResource(url, "", undefined, host)?.url ?? url);
 }
 
 /** Keep the original resource identity so previewers can resolve and renew its capability. */
@@ -36,7 +36,7 @@ export function pullRequestMediaSource(url: string, location: PullRequestMediaLo
   const resource = location
     ? pullRequestMediaResource(url, location.cwd, location.repository, location.host)
     : null;
-  return location && resource
+  return location && resource && isAllowedRemoteImageUrl(resource.url)
     ? {
         environmentId: location.environmentId,
         resource,
