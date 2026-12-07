@@ -36,6 +36,7 @@ import {
   isProjectFaviconPath,
   PROJECT_FAVICON_FALLBACK_MARKER,
 } from "@t3tools/shared/projectFavicon";
+import { isAllowedRemoteImageUrl } from "@t3tools/shared/cleanBuild";
 import { isNetworkPath } from "@t3tools/shared/path";
 import { MAX_TOOL_OUTPUT_IMAGE_BASE64_LENGTH, toolOutputImages } from "@t3tools/shared/toolOutput";
 import * as Clock from "effect/Clock";
@@ -970,7 +971,12 @@ export const issueAssetUrl = Effect.fn("AssetAccess.issueAssetUrl")(function* (i
       const drivers = yield* BuiltInDrivers.SourceControlDrivers;
       // A host whose driver is off cannot serve the signed URL; failing here lets clients load
       // the original URL directly.
-      if (media === null || (yield* drivers.get(media.definition.kind))?.fetchMedia === undefined) {
+      if (
+        media === null ||
+        // juscode: the server fetches code host media only from allowed hosts.
+        !isAllowedRemoteImageUrl(media.fetchUrl) ||
+        (yield* drivers.get(media.definition.kind))?.fetchMedia === undefined
+      ) {
         return yield* new AssetSourceControlMediaUrlValidationError({});
       }
       const { _tag, ...resource } = input.resource;
