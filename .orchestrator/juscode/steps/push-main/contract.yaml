@@ -1,0 +1,12 @@
+id: push-main
+version: 1
+kind: exec
+run: script.sh
+tools: [shell.run, git.push, git.worktree, fs.write]
+side_effects: [write:remote, write:git]
+in:
+  upstream: { artifact: upstream.json }
+  sync: { artifact: sync.json }
+  worktree: { artifact: sync-worktree.json }
+out:
+  pushed_sha: { type: string }
