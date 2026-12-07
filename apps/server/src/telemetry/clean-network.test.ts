@@ -19,7 +19,7 @@ import * as ProviderLatestVersions from "@t3tools/provider-core/server/ProviderL
 import * as ServerConfig from "../config.ts";
 import * as ServerSettings from "../serverSettings.ts";
 import * as ModelManifest from "../provider/ModelManifest.ts";
-import { makeRelayUrlConfig } from "../cloud/publicConfig.ts";
+import { relayUrlConfig } from "../cloud/publicConfig.ts";
 
 const CLOUD_ENV = {
   T3CODE_RELAY_URL: "https://relay.example.com",
@@ -40,9 +40,9 @@ describe("juscode network gates", () => {
     }
   });
 
-  it.effect("accepts no relay URL, from the environment or the build", () =>
+  it.effect("accepts no relay URL from the environment", () =>
     Effect.gen(function* () {
-      const exit = yield* Effect.exit(makeRelayUrlConfig("https://relay.example.com"));
+      const exit = yield* Effect.exit(relayUrlConfig);
       assert.isTrue(Exit.isFailure(exit));
     }).pipe(Effect.provide(ConfigProvider.layer(ConfigProvider.fromUnknown(CLOUD_ENV)))),
   );

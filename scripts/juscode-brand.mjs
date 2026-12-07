@@ -36,6 +36,7 @@ const TEXT_PATHS = [
   "apps/desktop/resources",
   "apps/desktop/scripts",
   "apps/mobile/src",
+  "apps/mobile-nitro/src",
   "apps/mobile/app.config.ts",
   "apps/desktop/package.json",
   "apps/web/public/manifest.webmanifest",
