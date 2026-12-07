@@ -57,6 +57,7 @@ const PATCHES = {
   "packages/client-runtime/src/work-log/toolPresentation.ts": 1,
   "apps/mobile/src/features/pull-requests/pullRequestMediaSource.ts": 1,
   "scripts/install.ps1": 2,
+  "apps/web/src/components/pullRequest/PullRequestMarkdown.tsx": 1,
 };
 
 // File -> [call, the only form it may take]. These stop calls home whose URLs are built in code, out of the host
@@ -68,6 +69,8 @@ const REQUIRED_CALLS = {
     "configureFontCdn({ baseUrl: false });",
   ],
 };
+
+const REMOTE_MEDIA_SRC = /<(?:MediaVideoPlayer|video|audio|img)\b[^>]*\bsrc=\{segment\.url\}/;
 
 const SINKS = {
   posthog: /posthog/gi,
@@ -155,6 +158,14 @@ for (const file of files) {
   for (const match of text.matchAll(HOST_PATTERN)) {
     const host = match[1].toLowerCase();
     if (!PLACEHOLDER_HOST.test(host)) hosts.add(host);
+  }
+  // Media whose src comes from PR or issue text has no host literal for the host scan to see.
+  if (
+    file.startsWith("apps/web/src/") &&
+    REMOTE_MEDIA_SRC.test(text) &&
+    !text.includes("isAllowedRemoteImageUrl")
+  ) {
+    problems.push(`${file}: remote media src without an isAllowedRemoteImageUrl check`);
   }
   if (file !== "packages/shared/src/cleanBuild.ts") sources.push(text);
 }
