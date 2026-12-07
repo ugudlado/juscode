@@ -1,0 +1,34 @@
+name: juscode-release
+version: 1
+inputs: {}
+# The weekly JusCode upstream sync and release (CLEAN.md has the why of each part).
+# Summarize what upstream changed; an agent rebases the fork and runs the fork's checks;
+# a second model audits every upstream change for data leaving the machine (LLM providers
+# and the user's own servers are fine, nothing else is); you approve the push. Then the VPS
+# builds the server and web app and publishes the release, this Mac builds the Android APK,
+# the headless server and the desktop app, and you approve installing them here.
+# Nothing new upstream goes straight to the report.
+steps:
+  - id: check-upstream
+    routes:
+      - { when: { up_to_date: true }, goto: release-report }
+  - summarize-upstream
+  - prepare-sync
+  - upstream-sync
+  # A leak the audit finds goes back to the sync agent to gate, then is audited again.
+  - id: security-audit
+    on_failure: upstream-sync
+    max_retries: 2
+  - { gate: push-signoff, show: [summary, audit, sync_report], approve_as: push_token }
+  - id: push-main
+    requires: push_token
+  - id: release-vps
+    max_retries: 1
+  - build-mac
+  - upload-apk
+  - { gate: install-signoff, show: [release, vps], approve_as: install_token }
+  # Restarts the service this run's driver may be talking through, a minute after it
+  # reports, so the report below still runs.
+  - id: install-mac
+    requires: install_token
+  - release-report
