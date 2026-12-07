@@ -1,0 +1,11 @@
+id: prepare-sync
+version: 1
+kind: exec
+run: script.sh
+tools: [shell.run, git.worktree, fs.write]
+side_effects: [write:workspace]
+in:
+  upstream: { artifact: upstream.json }
+out:
+  worktree: { artifact: sync-worktree.json }
+  worktree_path: { type: string }

@@ -1,0 +1,10 @@
+id: build-mac
+version: 1
+kind: exec
+run: script.sh
+tools: [shell.run, git.worktree, fs.write]
+side_effects: [write:workspace]
+in:
+  sync: { artifact: sync.json }
+out:
+  release: { artifact: release.json }

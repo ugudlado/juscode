@@ -1,0 +1,13 @@
+# Strongest coder for the rebase, a different model for the audit (an independent read),
+# and a mid model for the summary.
+models:
+  opus:
+    - { model_id: claude-opus-5-5, tool: claude }
+  fable:
+    - { model_id: claude-fable-5-2, tool: claude }
+  sonnet:
+    - { model_id: claude-sonnet-5-5, tool: claude }
+step_models:
+  summarize-upstream: sonnet
+  upstream-sync: opus
+  security-audit: fable
