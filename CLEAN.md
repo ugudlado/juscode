@@ -29,10 +29,13 @@ Also gated off:
 - **Upstream's model manifest** from `raw.githubusercontent.com/pingdotgg`; the copy bundled with
   each build is used. Delete `model-manifest.json` in the T3 state dir once if an older build cached one.
 - **Favicons**: no Google favicon proxy and no `/favicon.ico` fetch from each site an agent visited.
-- **Remote images in chat and PR markdown** load only from GitHub and the tailnet (`*.ts.net`),
-  so a link in agent output cannot act as a tracking pixel. PR description videos follow the same
-  rule on web (`apps/web/src/components/pullRequest/PullRequestMarkdown.tsx`; other hosts show a
-  link) and on mobile (`apps/mobile/src/features/pull-requests/pullRequestMediaSource.ts`).
+- **Remote images in chat and PR markdown** load only from GitHub and your own tailnet (the one
+  `APP_URL` is on; another `*.ts.net` name can be a public Funnel), so a link in agent output
+  cannot act as a tracking pixel. PR videos and code host media follow the same list on web
+  (`apps/web/src/components/pullRequest/PullRequestMarkdown.tsx`; other hosts show a link), on
+  mobile (`apps/mobile/src/features/pull-requests/pullRequestMediaSource.ts`) and on the server,
+  which won't sign a media URL for another host (`apps/server/src/assets/AssetAccess.ts`), so a
+  TanStack Source asset in a PR body stays a link.
   `apps/mobile-nitro` has no gates; it is safe only because the fork does not build it.
 - **Tool and connector logos** go through the same host list
   (`packages/client-runtime/src/work-log/toolPresentation.ts`). Claude Code labels claude.ai
