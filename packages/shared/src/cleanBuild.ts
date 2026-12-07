@@ -58,10 +58,16 @@ export const NPM_RELEASE_LOOKUP_ENABLED = false;
 export const PROVIDER_UPDATE_CHECK_ENABLED = false;
 
 /**
- * Remote http(s) images in chat and PR markdown, and tool and connector logos, load only from these hosts and their
- * subdomains, plus the tailnet (*.ts.net); others act like tracking pixels and are blocked.
+ * Remote http(s) images and videos in chat and PR markdown, PR media the server fetches, and tool
+ * and connector logos load only from these hosts and their subdomains, plus your own tailnet (the
+ * one `APP_URL` is on; any other *.ts.net name can be a public Funnel). Others act like tracking
+ * pixels and are blocked.
  */
-const REMOTE_IMAGE_HOSTS: ReadonlyArray<string> = ["github.com", "githubusercontent.com", "ts.net"];
+const REMOTE_IMAGE_HOSTS: ReadonlyArray<string> = [
+  "github.com",
+  "githubusercontent.com",
+  new URL(APP_URL).hostname.split(".").slice(1).join("."),
+];
 
 export function isAllowedRemoteImageUrl(source: string): boolean {
   try {

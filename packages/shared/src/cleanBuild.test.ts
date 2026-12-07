@@ -59,14 +59,15 @@ describe("juscode gates", () => {
     );
   });
 
-  it("loads remote markdown images only from GitHub and the tailnet", () => {
+  it("loads remote markdown images only from GitHub and your own tailnet", () => {
     const tag = (src: string) => classifyMarkdownImageSource(src)._tag;
     assert.equal(tag("https://tracker.example.com/pixel.gif"), "Blocked");
     assert.equal(tag("//tracker.example.com/pixel.gif"), "Blocked");
     assert.equal(tag("https://github.com.evil.example/x.png"), "Blocked");
     assert.equal(tag("https://user-images.githubusercontent.com/1/a.png"), "Direct");
     assert.equal(tag("https://github.com/o/r/assets/1"), "Direct");
-    assert.equal(tag("https://box.tail1234.ts.net/shot.png"), "Direct");
+    assert.equal(tag("https://box.tail4397c5.ts.net/shot.png"), "Direct");
+    assert.equal(tag("https://funnel.tail1234.ts.net/pixel.png"), "Blocked");
     assert.equal(tag("data:image/png;base64,AAAA"), "Direct");
   });
 

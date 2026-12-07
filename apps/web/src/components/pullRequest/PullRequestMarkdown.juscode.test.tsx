@@ -35,6 +35,18 @@ it("shows a video from a host the user did not allow as a link, not a player", (
 });
 
 it("plays a video from an allowed host", () => {
-  const html = renderBody("https://box.tail1234.ts.net/demo.mp4");
-  expect(html).toContain('<video src="https://box.tail1234.ts.net/demo.mp4"');
+  const html = renderBody("https://box.tail4397c5.ts.net/demo.mp4");
+  expect(html).toContain('<video src="https://box.tail4397c5.ts.net/demo.mp4"');
+});
+
+it("shows a video another tailnet serves as a link", () => {
+  const html = renderBody("https://funnel.tail1234.ts.net/pixel.mp4");
+  expect(html).not.toContain("<video");
+});
+
+it("shows TanStack Source media as a link instead of fetching it through the server", () => {
+  const url = "https://source.tanstack.com/o/r/assets/demo.mp4";
+  const html = renderBody(url);
+  expect(html).toContain(`href="${url}"`);
+  expect(html).not.toContain("<video");
 });
