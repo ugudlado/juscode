@@ -35,7 +35,7 @@ function Run {
   else { & $Command[0] @($Command | Select-Object -Skip 1) }
   if ($LASTEXITCODE -ne 0) { throw "failed ($LASTEXITCODE): $($Command -join ' ')" }
 }
-$haveNode = (Run node --version).Trim().TrimStart("v")
+$haveNode = ([string](Run node --version | Select-Object -Last 1)).Trim().TrimStart("v")
 if ($haveNode -ne $nodeVersion) { throw "node is $haveNode, package.json wants $nodeVersion (install mise or vite-plus)" }
 
 $work = Join-Path ([System.IO.Path]::GetTempPath()) ("juscode-build-" + [System.IO.Path]::GetRandomFileName())
@@ -70,8 +70,11 @@ try {
   [System.IO.File]::WriteAllText("$release\SHA256SUMS", "$hash  $($archive.Name)`n")
   $listener = [System.Net.Sockets.TcpListener]::new([System.Net.IPAddress]::Loopback, 0)
   $listener.Start(); $port = $listener.LocalEndpoint.Port; $listener.Stop()
-  $python = if (Get-Command python -ErrorAction SilentlyContinue) { "python" } else { "py" }
-  $mirror = Start-Process $python -ArgumentList "-m", "http.server", $port, "--bind", "127.0.0.1", "--directory", "$work\mirror" `
+  # Skip the Microsoft Store stub in WindowsApps, which runs nothing.
+  $python = Get-Command python -CommandType Application -ErrorAction SilentlyContinue |
+    Where-Object { $_.Source -notlike "*\WindowsApps\*" } | Select-Object -First 1
+  $python = if ($python) { $python.Source } else { "py" }
+  $mirror = Start-Process $python -ArgumentList "-m", "http.server", $port, "--bind", "127.0.0.1", "--directory", "`"$work\mirror`"" `
     -WindowStyle Hidden -PassThru
   Start-Sleep -Seconds 1
 
@@ -80,29 +83,38 @@ try {
   & powershell -NoProfile -ExecutionPolicy Bypass -File scripts/install.ps1
   if ($LASTEXITCODE -ne 0) { throw "install.ps1 failed" }
 } finally {
-  if ($mirror) { Stop-Process -Id $mirror.Id -Force -ErrorAction SilentlyContinue }
+  # Each cleanup runs on its own, so one failing neither skips the rest nor hides the build's error.
+  if ($mirror) {
+    # With the `py` launcher the server is a child process.
+    Get-CimInstance Win32_Process -Filter "ParentProcessId=$($mirror.Id)" -ErrorAction SilentlyContinue |
+      ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
+    Stop-Process -Id $mirror.Id -Force -ErrorAction SilentlyContinue
+  }
   Remove-Item Env:T3CODE_RELEASE_BASE_URL, Env:T3CODE_VERSION -ErrorAction SilentlyContinue
-  & node scripts/juscode-brand.mjs restore
-  & git checkout -q -- "*package.json"
+  try { Run node scripts/juscode-brand.mjs restore } catch { Write-Warning "branding restore failed: $_" }
+  try { & git checkout -q -- "*package.json" } catch { Write-Warning "package.json restore failed: $_" }
   Remove-Item -Recurse -Force $work -ErrorAction SilentlyContinue
 }
 
 # The command is `juscode`; install.ps1 names it upstream's `t3` and lists that shim as a launcher.
 $binDir = if ($env:T3CODE_INSTALL_BIN_DIR) { $env:T3CODE_INSTALL_BIN_DIR } else { Join-Path $HOME ".local\bin" }
 $t3Home = if ($env:T3CODE_HOME) { $env:T3CODE_HOME } else { Join-Path $HOME ".t3" }
+$binDir = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($binDir)
 $t3Shim = Join-Path $binDir "t3.cmd"
 $juscode = Join-Path $binDir "juscode.cmd"
 Move-Item -Force $t3Shim $juscode
 $launchers = Join-Path $t3Home "runtime\launchers"
 if (Test-Path $launchers) {
-  $lines = @(Get-Content $launchers | Where-Object { $_ -and $_ -ne $t3Shim })
+  # BOM-less UTF-8, which Windows PowerShell's Get-Content would read as ANSI.
+  $lines = @([System.IO.File]::ReadAllLines($launchers, [System.Text.Encoding]::UTF8) | Where-Object { $_ -and $_ -ne $t3Shim })
   if ($lines -notcontains $juscode) { $lines += $juscode }
   [System.IO.File]::WriteAllText($launchers, (($lines -join "`r`n") + "`r`n"), (New-Object System.Text.UTF8Encoding $false))
 }
 Write-Output "Installed JusCode ${version}: $(& $juscode --version)"
 
 if ($Restart) {
-  $command = "Start-Sleep $RestartDelaySeconds; & '$juscode' service install; & '$juscode' service restart"
+  $quoted = "'" + $juscode.Replace("'", "''") + "'"
+  $command = "Start-Sleep $RestartDelaySeconds; & $quoted service install; if (`$LASTEXITCODE -eq 0) { & $quoted service restart }"
   Start-Process powershell -WindowStyle Hidden -ArgumentList "-NoProfile", "-Command", $command | Out-Null
   Write-Output "The service restarts on $version in $RestartDelaySeconds s."
 } else {
