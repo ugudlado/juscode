@@ -106,6 +106,10 @@ on macOS) because upstream's server code looks for it by that name.
 - **Linux server:** `scripts/clean-update-server.sh` (needs `gh` with access to this repo) installs
   the newest release and repoints the background service at it. The weekly release does this on
   the build host. The in-app "Update server" button cannot reach a private repo.
+- **Windows, headless:** `scripts/clean-build-windows-server.ps1` builds the win32-x64 server
+  from this checkout and installs it as `juscode` (`-Restart` also switches the background
+  service over). Releases carry no Windows archive, so the weekly release's `install-windows`
+  step runs this on the owner's PC through JusCode's linked environment.
 - **macOS, headless:** `scripts/clean-build-mac-server.sh` builds the darwin-arm64 server and
   installs it as `juscode`. Run `juscode service install` once to start it at login. Then turn off
   **Settings > Local environment** in the desktop app and pair the app to the service, so the
