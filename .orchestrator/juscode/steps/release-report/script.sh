@@ -7,7 +7,12 @@ d = sys.argv[1]
 def load(name):
     p = os.path.join(d, name)
     return json.load(open(p)) if os.path.exists(p) else None
-up, sync, vps, rel, win = load("upstream.json"), load("sync.json"), load("vps-release.json"), load("release.json"), load("windows.json")
+def load_loose(name):
+    try:
+        return load(name)
+    except ValueError:
+        return {"outcome": "unreadable", "reason": f"{name} is not valid JSON"}
+up, sync, vps, rel, win = load("upstream.json"), load("sync.json"), load("vps-release.json"), load("release.json"), load_loose("windows.json")
 print("# JusCode release\n")
 if up["behind"] == 0:
     print(f"Already on the latest upstream ({up['upstream_sha'][:11]}). Nothing was built.")
@@ -26,7 +31,7 @@ if rel:
     print(f"- Mac headless server built: {rel['mac_server']}")
 if win:
     detail = win.get("link") or win.get("reason", "")
-    print(f"- Windows PC (spidey): build {win['status']}, {detail}")
+    print(f"- Windows PC (spidey): build {win.get('outcome', '?')}, {detail}")
 audit = os.path.join(d, "security-audit.md")
 if os.path.exists(audit):
     print(f"- Security audit: {open(audit).readline().strip()}")
