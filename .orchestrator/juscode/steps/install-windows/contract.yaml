@@ -9,4 +9,4 @@ in:
   sync: { artifact: sync.json }
 out:
   windows: { artifact: windows.json }
-  status: { type: enum, values: [started, skipped] }
+  outcome: { type: enum, values: [started, skipped] }
