@@ -28,6 +28,9 @@ $useMise = [bool](Get-Command mise -ErrorAction SilentlyContinue)
 if (-not $useMise) {
   $vitePlus = Join-Path $env:LOCALAPPDATA "vite-plus\bin"
   if (Test-Path $vitePlus) { $env:PATH = "$vitePlus;$env:PATH" }
+  # The vite-plus node shim reads the nearest package.json's engines.node. apps/server has a
+  # range there, which picks the newest installed Node; pin the whole build to the root's.
+  $env:VP_NODE_VERSION = $nodeVersion
 }
 function Run {
   param([Parameter(ValueFromRemainingArguments = $true)] [string[]] $Command)
