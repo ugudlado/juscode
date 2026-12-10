@@ -107,11 +107,15 @@ const EDITS = [
   ],
 ];
 
-const I18N_APPS = {
-  "apps/web": ["node_modules/.bin/gt", "generate"],
-  "apps/mobile": ["node_modules/.bin/gt", "generate"],
-  "apps/desktop": ["node_modules/.bin/gt", "generate"],
-};
+const I18N_APPS = ["apps/web", "apps/mobile", "apps/desktop"];
+
+// Runs the app's own `gt` CLI through this Node. node_modules/.bin/gt is a sh shim, which
+// spawnSync cannot run on Windows.
+function gtCommand(appDir) {
+  const gtDir = NodePath.join(appDir, "node_modules/gt");
+  const { bin } = JSON.parse(NodeFS.readFileSync(NodePath.join(gtDir, "package.json"), "utf8"));
+  return [process.execPath, NodePath.join(gtDir, typeof bin === "string" ? bin : bin.gt)];
+}
 
 const git = (...args) =>
   NodeChildProcess.execFileSync("git", args, { cwd: root, encoding: "utf8", maxBuffer: 1 << 28 });
@@ -129,8 +133,8 @@ function generateSource(app) {
       tmpConfig,
       JSON.stringify({ ...config, locales: [], files: { gt: { output: `${tmp}/[locale].json` } } }),
     );
-    const [command, ...args] = I18N_APPS[app];
-    const run = NodeChildProcess.spawnSync(command, [...args, "--config", tmpConfig], {
+    const [command, ...args] = gtCommand(appDir);
+    const run = NodeChildProcess.spawnSync(command, [...args, "generate", "--config", tmpConfig], {
       cwd: appDir,
       encoding: "utf8",
     });
@@ -177,7 +181,7 @@ function apply(strict) {
   const problems = [];
 
   const before = {};
-  const i18nApps = Object.keys(I18N_APPS).filter((app) => {
+  const i18nApps = I18N_APPS.filter((app) => {
     const installed = NodeFS.existsSync(NodePath.join(root, app, "node_modules"));
     if (!installed) problems.push(`${app}: node_modules missing, translations not re-keyed`);
     return installed;

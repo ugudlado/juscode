@@ -6,7 +6,8 @@ inputs: {}
 # a second model audits every upstream change for data leaving the machine (LLM providers
 # and the user's own servers are fine, nothing else is); you approve the push. Then the VPS
 # builds the server and web app and publishes the release, this Mac builds the Android APK,
-# the headless server and the desktop app, and you approve installing them here.
+# the headless server and the desktop app, and you approve installing them here and on the
+# Windows PC (built there).
 # Nothing new upstream goes straight to the report.
 steps:
   - id: check-upstream
@@ -27,6 +28,9 @@ steps:
   - build-mac
   - upload-apk
   - { gate: install-signoff, show: [release, vps], approve_as: install_token }
+  # Starts the build on the Windows PC through JusCode's linked environment; never fails.
+  - id: install-windows
+    requires: install_token
   # Restarts the service this run's driver may be talking through, a minute after it
   # reports, so the report below still runs.
   - id: install-mac

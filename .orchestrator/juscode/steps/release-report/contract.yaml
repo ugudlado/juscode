@@ -9,6 +9,7 @@ in:
   sync: { artifact: sync.json, optional: true }
   vps: { artifact: vps-release.json, optional: true }
   release: { artifact: release.json, optional: true }
+  windows: { artifact: windows.json, optional: true }
   summary: { artifact: upstream-summary.md, optional: true }
   audit: { artifact: security-audit.md, optional: true }
 out:

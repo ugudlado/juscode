@@ -18,7 +18,9 @@ and reaches the VPS over SSH.
 6. Gate `push-signoff`: you read the summary, the audit and the sync report.
 7. `push-main`, `release-vps` (server and web app, release, VPS install), `build-mac`
    (APK, headless server, desktop DMG into `~/Downloads/JusCode/<sha>/`), `upload-apk`.
-8. Gate `install-signoff`, then `install-mac` replaces JusCode.app and restarts the service a
+8. Gate `install-signoff`, then `install-windows` (agent) starts the build and install on the
+   Windows PC `spidey` through JusCode's linked environment (skipped if it is offline),
+   `install-mac` replaces JusCode.app and restarts the service a
    minute later, and `release-report` sums it up.
 
 Every exec step is safe to re-run: it checks what is already done first.
