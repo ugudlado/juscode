@@ -1,0 +1,12 @@
+id: install-windows
+version: 1
+kind: judgment
+prompt: SKILL.md
+max_turns: 30
+tools: [fs.read, fs.write]
+side_effects: [write:remote]
+in:
+  sync: { artifact: sync.json }
+out:
+  windows: { artifact: windows.json }
+  status: { type: enum, values: [started, skipped] }
