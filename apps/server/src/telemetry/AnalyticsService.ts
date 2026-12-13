@@ -161,7 +161,8 @@ export const make = Effect.gen(function* () {
   // A cached PATH does not establish consent from the current login shell.
   const telemetryEnabled = Effect.suspend(() => {
     // juscode: analytics is off for good; no setting can turn it on.
-    if (!ANALYTICS_ENABLED || !enabledAtStartup || !policyAllows || isDoNotTrackSet(hostEnvironment))
+    if (!ANALYTICS_ENABLED) return Effect.succeed(false);
+    if (!enabledAtStartup || !policyAllows || isDoNotTrackSet(hostEnvironment))
       return Effect.succeed(false);
     if (!awaitingShellConsent) return Effect.succeed(true);
     if (hostEnvironment.T3CODE_DESKTOP_SHELL_DISCOVERY_PENDING === "1")
