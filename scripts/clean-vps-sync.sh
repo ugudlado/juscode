@@ -71,7 +71,7 @@ fi
 node scripts/clean-guard.mjs > "$work/guard.txt" 2>&1 || fail "clean guard"
 run pnpm install --frozen-lockfile > "$work/build.txt" 2>&1 || fail "pnpm install"
 # A patch can rebase cleanly yet use something upstream removed; bundlers would not notice.
-if ! run pnpm exec vp run typecheck > "$work/typecheck.txt" 2>&1; then
+if ! run pnpm exec vp run check > "$work/typecheck.txt" 2>&1; then
   # The output is mostly hints; keep the errors for the issue.
   grep -E "error TS[0-9]+" "$work/typecheck.txt" > "$work/typecheck-errors.txt" || true
   [ -s "$work/typecheck-errors.txt" ] && mv "$work/typecheck-errors.txt" "$work/typecheck.txt"
