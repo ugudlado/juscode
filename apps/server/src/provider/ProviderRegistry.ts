@@ -1,3 +1,4 @@
+import { PROVIDER_UPDATE_CHECK_ENABLED } from "@t3tools/shared/cleanBuild";
 import {
   defaultInstanceIdForDriver,
   ProviderDriverKind,
@@ -571,7 +572,10 @@ export const layer = Layer.effect(
     const manifestService = yield* ModelManifest.ModelManifest;
     const latestVersions = yield* ProviderLatestVersions.ProviderLatestVersions;
     const updateChecksEnabled = (yield* ServerSettings.ServerSettingsService).getSettings.pipe(
-      Effect.map((settings) => settings.enableProviderUpdateChecks),
+      // juscode: no `brew update` or other latest-version refresh in the clean build.
+      Effect.map(
+        (settings) => PROVIDER_UPDATE_CHECK_ENABLED && settings.enableProviderUpdateChecks,
+      ),
       Effect.orElseSucceed(() => false),
     );
     const serviceScope = yield* Effect.scope;
