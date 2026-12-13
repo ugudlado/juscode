@@ -43,9 +43,15 @@ Also gated off:
 - **Triage and npm release lookups**, which go to upstream's repo and npm package. The in-app entry
   is hidden, and the server answers the release lookup with nothing whichever client asks;
   `t3 triage` still runs if you type it.
-- **Agent CLI update checks** (`npm`/`pnpm`/`bun outdated`, `mise latest`, `brew`, `choco search`,
-  the npm registry and the vendors' own release channels), which run every time the server starts. Updating a CLI from Settings
+- **Agent CLI update checks** (`npm`/`pnpm`/`bun outdated`, `mise latest`, `brew` and `brew update`,
+  `choco search`, the npm registry and the vendors' own release channels, including the lookups for
+  app-managed Codex and Antigravity installs), which run every time the server starts. Updating a CLI from Settings
   still works; the app just doesn't say a new version exists (`PROVIDER_UPDATE_CHECK_ENABLED`).
+  `clean-guard.mjs` fails on a server file that runs `checkForUpdate` or `refreshLatestVersionSource`
+  without this gate.
+- **Speech cleanup model**: upstream downloads a 27 MB tagger from `github.com/anomalyco/hex` on the
+  first English dictation, unasked. Off; dictation keeps the word-list filler removal
+  (`SPEECH_CLEANUP_MODEL_DOWNLOAD_ENABLED`, `apps/server/src/speech/cleanup/CleanupTagger.ts`).
 - **Upstream's installer and download links.** `scripts/install.ps1` installs the fork's
   releases, and the app's install, download and "report an issue" links point at this repo.
 - **Android app links** for `app.t3.codes`, which Android would verify against upstream at install.

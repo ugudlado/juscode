@@ -1,3 +1,4 @@
+import { PROVIDER_UPDATE_CHECK_ENABLED } from "@t3tools/shared/cleanBuild";
 // oxlint-disable effecttsgo/node-builtin-import -- Effect has no incremental digest or free-space query.
 import { collectUint8StreamText } from "@t3tools/provider-core/server/collectStreamText";
 import { expandHomePath } from "@t3tools/provider-core/server/pathExpansion";
@@ -161,7 +162,8 @@ export class AntigravityInstallation extends Context.Service<
       return yield* makeAntigravityInstallation({
         baseDir: config.baseDir,
         updateChecksEnabled: settings.getSettings.pipe(
-          Effect.map((value) => value.enableProviderUpdateChecks),
+          // juscode: no background Antigravity release-channel check in the clean build.
+          Effect.map((value) => PROVIDER_UPDATE_CHECK_ENABLED && value.enableProviderUpdateChecks),
           Effect.orElseSucceed(() => false),
         ),
       });

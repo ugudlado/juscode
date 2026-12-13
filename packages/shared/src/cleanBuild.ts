@@ -58,6 +58,12 @@ export const NPM_RELEASE_LOOKUP_ENABLED = false;
 export const PROVIDER_UPDATE_CHECK_ENABLED = false;
 
 /**
+ * The speech cleanup tagger (27 MB from github.com/anomalyco/hex), which upstream downloads
+ * unprompted on the first English dictation. Off, dictation keeps word-list filler removal.
+ */
+export const SPEECH_CLEANUP_MODEL_DOWNLOAD_ENABLED = false;
+
+/**
  * Remote http(s) images and videos in chat and PR markdown, PR media the server fetches, and tool
  * and connector logos load only from these hosts and their subdomains, plus your own tailnet (the
  * one `APP_URL` is on; any other *.ts.net name can be a public Funnel). Others act like tracking

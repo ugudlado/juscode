@@ -1,4 +1,5 @@
 import { ProviderDriverKind, type ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import { PROVIDER_UPDATE_CHECK_ENABLED } from "@t3tools/shared/cleanBuild";
 import {
   type ProviderInstallCancelInput,
   type ProviderInstallState,
@@ -339,7 +340,8 @@ const make = Effect.fn("makeProviderInstallation")(function* () {
         Effect.tap(({ route }) =>
           settings.getSettings.pipe(
             Effect.flatMap((current) =>
-              current.enableProviderUpdateChecks
+              // juscode: watching an install never looks up a newer release in the clean build.
+              PROVIDER_UPDATE_CHECK_ENABLED && current.enableProviderUpdateChecks
                 ? Effect.forkDetach(route.checkForUpdate)
                 : Effect.void,
             ),

@@ -1,3 +1,4 @@
+import { PROVIDER_UPDATE_CHECK_ENABLED } from "@t3tools/shared/cleanBuild";
 import * as McpProviderSessions from "@t3tools/provider-core/server/McpProviderSessions";
 import { ANTIGRAVITY_DEFAULT_MODEL } from "@t3tools/contracts/model";
 import { ProviderDriverKind } from "@t3tools/contracts/providerInstance";
@@ -504,8 +505,9 @@ export const AntigravityDriver: ProviderDriver<
       Effect.map((state) => (settings.binaryPath.trim() === "" ? state : undefined)),
     );
     const updateChecksEnabled = host.settings.get.pipe(
-      Effect.map((current) => current.enableProviderUpdateChecks),
-      Effect.orElseSucceed(() => true),
+      // juscode: update checks are off in the clean build (see AntigravityInstallation).
+      Effect.map((current) => PROVIDER_UPDATE_CHECK_ENABLED && current.enableProviderUpdateChecks),
+      Effect.orElseSucceed(() => PROVIDER_UPDATE_CHECK_ENABLED),
     );
     const updateManagedRuntime: ProviderMaintenanceManagedAction["run"] = Effect.fn(
       "AntigravityDriver.updateManagedRuntime",
