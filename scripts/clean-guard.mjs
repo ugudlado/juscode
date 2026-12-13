@@ -26,6 +26,7 @@ const GATES = {
   NPM_RELEASE_LOOKUP_ENABLED: "false",
   UPSTREAM_HOSTED_APP_ENABLED: "false",
   PROVIDER_UPDATE_CHECK_ENABLED: "false",
+  SPEECH_CLEANUP_MODEL_DOWNLOAD_ENABLED: "false",
   RELEASE_REPOSITORY: '"ugudlado/juscode"',
 };
 
@@ -61,6 +62,12 @@ const PATCHES = {
   "scripts/install.ps1": 2,
   "apps/web/src/components/pullRequest/PullRequestMarkdown.tsx": 2,
   "apps/server/src/assets/AssetAccess.ts": 1,
+  "apps/server/src/provider/ProviderRegistry.ts": 1,
+  "apps/server/src/provider/Drivers/CodexManagedProvider.ts": 1,
+  "apps/server/src/provider/providerInstallation.ts": 1,
+  "apps/server/src/provider/AntigravityInstallation.ts": 1,
+  "apps/server/src/provider/Drivers/AntigravityDriver.ts": 1,
+  "apps/server/src/speech/cleanup/CleanupTagger.ts": 1,
 };
 
 // File -> [call, the only form it may take]. These stop calls home whose URLs are built in code, out of the host
@@ -73,6 +80,7 @@ const REQUIRED_CALLS = {
   ],
 };
 
+const UPDATE_CHECK_TRIGGER = /\.(?:checkForUpdate|refreshLatestVersionSource)\b/;
 const REMOTE_MEDIA_SRC = /<(?:MediaVideoPlayer|video|audio|img)\b[^>]*\bsrc=\{segment\.url\}/;
 
 const SINKS = {
@@ -169,6 +177,14 @@ for (const file of files) {
     !text.includes("isAllowedRemoteImageUrl")
   ) {
     problems.push(`${file}: remote media src without an isAllowedRemoteImageUrl check`);
+  }
+  // Upstream keeps adding update-check triggers beside the gated resolver (brew update, managed installs).
+  if (
+    /^(apps\/server\/src|packages\/[^/]+\/src\/server)\//.test(file) &&
+    UPDATE_CHECK_TRIGGER.test(text) &&
+    !text.includes("PROVIDER_UPDATE_CHECK_ENABLED")
+  ) {
+    problems.push(`${file}: runs an update check without PROVIDER_UPDATE_CHECK_ENABLED`);
   }
   if (file !== "packages/shared/src/cleanBuild.ts") sources.push(text);
 }
