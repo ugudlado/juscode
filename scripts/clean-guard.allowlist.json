@@ -10,6 +10,9 @@
   "apps/server/src/mcp/McpServerIcons.ts": {
     "axiom": 2
   },
+  "apps/server/src/orchestration-v2/Adapters/ClaudeAdapterV2.ts": {
+    "login-file": 3
+  },
   "apps/server/src/provider/CodexCliAuth.ts": {
     "login-file": 1
   },
