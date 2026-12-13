@@ -1,5 +1,6 @@
 import { ProviderDriverKind } from "@t3tools/contracts/providerInstance";
 import type { ServerProvider } from "@t3tools/contracts/server";
+import { PROVIDER_UPDATE_CHECK_ENABLED } from "@t3tools/shared/cleanBuild";
 import { compareSemverVersions } from "@t3tools/shared/semver";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
@@ -100,6 +101,8 @@ export const latestMuseVersion = Effect.fn("latestMuseVersion")(function* (
   environment: NodeJS.ProcessEnv,
   options?: { readonly fresh?: boolean },
 ) {
+  // juscode: never ask Meta's release channel for the newest Muse version.
+  if (!PROVIDER_UPDATE_CHECK_ENABLED) return null;
   const channel = environment.MUSE_CHANNEL || "muse-stable";
   if (!MUSE_CHANNELS.has(channel)) return null;
   const channelUrl = `https://api.meta.ai/muse-code/channels/${channel}`;
