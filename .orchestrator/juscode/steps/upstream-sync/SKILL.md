@@ -40,7 +40,7 @@ named in `{in.worktree}` (`path`, `branch`).
 5. **Checks.** Install with
    `PATH="$PWD/node_modules/.bin:$PATH" MISE_AQUA_GITHUB_ATTESTATIONS=false mise x node@<engines.node> pnpm@<packageManager> -- pnpm install --frozen-lockfile`
    (versions from `package.json`) and run each of these the same way:
-   - `pnpm exec vp run typecheck`
+   - `pnpm exec vp run check` (format, lint and types; upstream dropped `typecheck` in #53461)
    - `pnpm exec vp test run apps/server/src/telemetry/clean apps/server/src/telemetry/clean-network packages/shared/src/cleanBuild apps/web/src/components/settings/pairingUrls.juscode`
    - `node scripts/juscode-brand.mjs apply --strict`, then `node scripts/juscode-brand.mjs restore`.
      If apply fails, fix `scripts/juscode-brand.mjs` or `branding/juscode` (upstream moved an

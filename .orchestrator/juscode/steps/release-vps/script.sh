@@ -16,7 +16,7 @@ git fetch -q --no-tags origin main && git checkout -q main && git reset -q --har
 [ "\$(git rev-parse HEAD)" = "$sha" ] || { echo "VPS main is \$(git rev-parse HEAD), not $sha"; exit 1; }
 sed -e "/git fetch -q --no-tags upstream main/d" \
   -e "s/^if git merge-base --is-ancestor upstream\/main HEAD; then/if true; then/" \
-  -e "/^if ! run pnpm exec vp run typecheck/,/^fi\$/d" scripts/clean-vps-sync.sh > scripts/.oneoff-build.sh
+  -e "/^if ! run pnpm exec vp run check /,/^fi\$/d" scripts/clean-vps-sync.sh > scripts/.oneoff-build.sh
 rc=0
 JUSCODE_SYNC_FRESH=1 MISE_AQUA_GITHUB_ATTESTATIONS=false flock -n /tmp/juscode-oneoff.lock \
   sh scripts/.oneoff-build.sh --force-build > "\$log" 2>&1 || rc=\$?
