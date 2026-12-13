@@ -138,8 +138,8 @@ on macOS) because upstream's server code looks for it by that name.
   GitHub fork, so GitHub has no "Sync fork" button and `gh repo view` shows no parent.
 - **No CI.** Every workflow, upstream's and `clean-*`, is disabled on the repo; Actions is
   unavailable on the account, and upstream's workflows need upstream's secrets and runners anyway.
-  Leave them disabled. Check locally before pushing: `node scripts/clean-guard.mjs`, a typecheck
-  on the Mac (the VPS runs out of memory on the full typecheck) and the fork's clean tests.
+  Leave them disabled. Check locally before pushing: `node scripts/clean-guard.mjs`, `vp run check`
+  on the Mac (format, lint and types; the VPS runs out of memory on it) and the fork's clean tests.
 - **The sync force-pushes `main`.** A checkout with an older `main` shows "ahead N, behind M" with
   older copies of the same `juscode:` commits. Check `git cherry -v origin/main main` and that
   nothing is uncommitted, then `git reset --hard origin/main`.
