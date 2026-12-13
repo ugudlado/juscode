@@ -55,6 +55,7 @@ const PATCHES = {
   "apps/server/src/server.ts": 1,
   "apps/server/src/cloud/npmRelease.ts": 1,
   "packages/provider-core/src/server/maintenanceResolver.ts": 1,
+  "packages/provider-muse/src/server/maintenance.ts": 1,
   "packages/client-runtime/src/work-log/toolPresentation.ts": 1,
   "apps/mobile/src/features/pull-requests/pullRequestMediaSource.ts": 1,
   "scripts/install.ps1": 2,
