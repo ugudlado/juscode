@@ -74,3 +74,9 @@ node_modules/
 .claude/skills/learner
 .agents/skills/project-setup
 .claude/skills/project-setup
+
+# Skills installed with npx skills (restore after a clone or in a new worktree: npx -y skills@1.10.0 install -a claude-code codex -y)
+.agents/skills/debugger
+.claude/skills/debugger
+.agents/skills/ux-designer
+.claude/skills/ux-designer
