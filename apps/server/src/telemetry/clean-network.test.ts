@@ -15,6 +15,7 @@ import {
   resolveLatestProviderVersion,
 } from "@t3tools/provider-core/server/maintenanceResolver";
 import * as ProviderLatestVersions from "@t3tools/provider-core/server/ProviderLatestVersions";
+import { latestMuseVersion } from "../../../../packages/provider-muse/src/server/maintenance.ts";
 
 import * as ServerConfig from "../config.ts";
 import * as ServerSettings from "../serverSettings.ts";
@@ -102,6 +103,24 @@ describe("juscode network gates", () => {
       assert.isNull(viaVendor);
       assert.equal(requests, 0);
       assert.equal(lookups, 0);
+    }).pipe(
+      Effect.provide(ProviderLatestVersions.layer),
+      Effect.provideService(HttpClient.HttpClient, client),
+    );
+  });
+
+  it.effect("never asks Meta's release channel for the newest Muse version", () => {
+    let requests = 0;
+    const client = HttpClient.make((request) => {
+      requests += 1;
+      return Effect.succeed(
+        HttpClientResponse.fromWeb(request, Response.json({ version: "9.9.9" })),
+      );
+    });
+    return Effect.gen(function* () {
+      assert.isNull(yield* latestMuseVersion({ MUSE_CHANNEL: "muse-stable" }));
+      assert.isNull(yield* latestMuseVersion({}, { fresh: true }));
+      assert.equal(requests, 0);
     }).pipe(
       Effect.provide(ProviderLatestVersions.layer),
       Effect.provideService(HttpClient.HttpClient, client),
