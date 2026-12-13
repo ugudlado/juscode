@@ -1,3 +1,4 @@
+import { PROVIDER_UPDATE_CHECK_ENABLED } from "@t3tools/shared/cleanBuild";
 import {
   ProviderDriverKind,
   ProviderSetupError,
@@ -77,8 +78,9 @@ export const makeManagedCodexProvider = Effect.fn("makeManagedCodexProvider")(fu
   });
   const installation = runtime.installation;
   const updateChecksEnabled = host.settings.get.pipe(
-    Effect.map((current) => current.enableProviderUpdateChecks),
-    Effect.orElseSucceed(() => true),
+    // juscode: no npm/GitHub lookup for a newer managed Codex in the clean build.
+    Effect.map((current) => PROVIDER_UPDATE_CHECK_ENABLED && current.enableProviderUpdateChecks),
+    Effect.orElseSucceed(() => PROVIDER_UPDATE_CHECK_ENABLED),
   );
   const updateManagedRuntime: ProviderMaintenanceManagedAction["run"] = Effect.fn(
     "CodexManagedProvider.updateManagedRuntime",
