@@ -1,10 +1,11 @@
-// juscode: proves T3 Connect, upstream's model manifest and CLI update checks stay off whatever
-// is configured.
+// juscode: proves T3 Connect, upstream's model manifest, CLI update checks and the speech cleanup
+// model download stay off whatever is configured.
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { assert, describe, it } from "@effect/vitest";
 import * as ConfigProvider from "effect/ConfigProvider";
 import * as Effect from "effect/Effect";
 import * as Exit from "effect/Exit";
+import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as Layer from "effect/Layer";
 import * as HttpClient from "effect/http/HttpClient";
 import * as HttpClientResponse from "effect/http/HttpClientResponse";
@@ -21,6 +22,9 @@ import * as ServerConfig from "../config.ts";
 import * as ServerSettings from "../serverSettings.ts";
 import * as ModelManifest from "../provider/ModelManifest.ts";
 import { relayUrlConfig } from "../cloud/publicConfig.ts";
+import * as AntigravityInstallation from "../provider/AntigravityInstallation.ts";
+import * as SpeechCleanupTagger from "../speech/cleanup/CleanupTagger.ts";
+import * as HostProcess from "@t3tools/shared/HostProcess";
 
 const CLOUD_ENV = {
   T3CODE_RELAY_URL: "https://relay.example.com",
@@ -124,6 +128,73 @@ describe("juscode network gates", () => {
     }).pipe(
       Effect.provide(ProviderLatestVersions.layer),
       Effect.provideService(HttpClient.HttpClient, client),
+    );
+  });
+
+  it.effect("never asks Antigravity's release channel for a newer managed runtime", () => {
+    let requests = 0;
+    const client = HttpClient.make((request) => {
+      requests += 1;
+      return Effect.succeed(HttpClientResponse.fromWeb(request, Response.json({})));
+    });
+    const manifest = Effect.succeed(ModelManifest.BUNDLED_MODEL_MANIFEST);
+    return Effect.gen(function* () {
+      const installation = yield* AntigravityInstallation.AntigravityInstallation;
+      assert.isTrue(installation.supported);
+      yield* installation.checkForUpdate;
+      assert.equal(requests, 0);
+    }).pipe(
+      Effect.provide(
+        AntigravityInstallation.AntigravityInstallation.layer.pipe(
+          Layer.provideMerge(
+            ServerConfig.layerTest(process.cwd(), { prefix: "juscode-antigravity" }),
+          ),
+          Layer.provideMerge(ServerSettings.layerTest({ enableProviderUpdateChecks: true })),
+          Layer.provideMerge(
+            Layer.succeed(ModelManifest.ModelManifest, {
+              current: manifest,
+              refresh: manifest,
+              forceRefresh: manifest,
+              refreshOnDemand: manifest,
+              refreshInBackground: Effect.void,
+            }),
+          ),
+          Layer.provideMerge(Layer.succeed(HttpClient.HttpClient, client)),
+          Layer.provideMerge(
+            Layer.succeed(
+              SecureRandom.SecureRandom,
+              SecureRandom.make((size) => new Uint8Array(size).fill(7)),
+            ),
+          ),
+          Layer.provideMerge(NodeServices.layer),
+        ),
+      ),
+      Effect.provideService(HostProcess.Platform, "linux"),
+      Effect.provideService(HostProcess.Architecture, "x64"),
+    );
+  });
+
+  it.effect("never downloads the speech cleanup model on its own", () => {
+    let requests = 0;
+    const client = HttpClient.make((request) => {
+      requests += 1;
+      return Effect.succeed(HttpClientResponse.fromWeb(request, new Response(null)));
+    });
+    return Effect.gen(function* () {
+      const tagger = yield* SpeechCleanupTagger.SpeechCleanupTagger;
+      const cleaned = yield* tagger.clean({ text: "um hello", asr: "parakeet", terms: [] });
+      assert.isUndefined(cleaned);
+      for (let i = 0; i < 20; i += 1) yield* Effect.yieldNow;
+      assert.equal(requests, 0);
+    }).pipe(
+      Effect.scoped,
+      Effect.provide(
+        SpeechCleanupTagger.layer.pipe(
+          Layer.provideMerge(ServerConfig.layerTest(process.cwd(), { prefix: "juscode-speech" })),
+          Layer.provideMerge(Layer.succeed(HttpClient.HttpClient, client)),
+          Layer.provideMerge(NodeServices.layer),
+        ),
+      ),
     );
   });
 });
