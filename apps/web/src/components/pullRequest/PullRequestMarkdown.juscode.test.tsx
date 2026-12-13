@@ -6,12 +6,14 @@ import { expect, it, vi } from "vite-plus/test";
 
 import { PullRequestMarkdown, PullRequestMarkdownContext } from "./PullRequestMarkdown";
 
+// oxlint-disable-next-line t3code/no-mock-soup-in-tests -- GTProvider renders nothing under renderToStaticMarkup, and browser tests cannot run on the Mac.
 vi.mock("gt-react", async (importOriginal) => ({
   ...(await importOriginal<typeof import("gt-react")>()),
   useGT: () => String.raw,
   T: ({ children }: { children: ReactNode }) => children,
   Var: ({ children }: { children: ReactNode }) => children,
 }));
+// oxlint-disable-next-line t3code/no-mock-soup-in-tests -- the text around the video is not under test.
 vi.mock("../ChatMarkdown", () => ({ default: () => null }));
 
 function renderBody(video: string) {
