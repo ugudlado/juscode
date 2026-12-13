@@ -1,5 +1,6 @@
 // oxlint-disable effecttsgo/node-builtin-import -- Effect has no incremental digest.
 import * as NodeCrypto from "node:crypto";
+import { SPEECH_CLEANUP_MODEL_DOWNLOAD_ENABLED } from "@t3tools/shared/cleanBuild";
 import * as EffectNodeStream from "@effect/platform-node/NodeStream";
 import * as Clock from "effect/Clock";
 import * as Context from "effect/Context";
@@ -199,7 +200,8 @@ const make = Effect.gen(function* () {
   }, Effect.scoped);
 
   const startInstall = Effect.suspend(() => {
-    if (installing || now() < retryAt) return Effect.void;
+    // juscode: no unprompted model download from GitHub; word-list filler removal is used instead.
+    if (!SPEECH_CLEANUP_MODEL_DOWNLOAD_ENABLED || installing || now() < retryAt) return Effect.void;
     installing = true;
     return install().pipe(
       Effect.tapError((error) =>
