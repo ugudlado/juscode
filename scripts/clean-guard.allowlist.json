@@ -10,7 +10,7 @@
   "apps/server/src/mcp/McpServerIcons.ts": {
     "axiom": 2
   },
-  "apps/server/src/orchestration-v2/Adapters/ClaudeAdapterV2.ts": {
+  "apps/server/src/orchestration-v2/Adapters/ClaudeAdapter.ts": {
     "login-file": 3
   },
   "apps/server/src/provider/CodexCliAuth.ts": {
@@ -20,7 +20,7 @@
     "login-file": 1
   },
   "apps/server/src/provider/Drivers/CodexDriver.ts": {
-    "login-file": 4
+    "login-file": 5
   },
   "apps/server/src/provider/Drivers/CodexHomeLayout.ts": {
     "login-file": 4
