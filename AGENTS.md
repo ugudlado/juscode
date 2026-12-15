@@ -196,6 +196,7 @@ Everything runs through `vp` (Vite+; it provides the pinned Node).
 - Never start a server against `~/.t3/userdata`, never kill by pattern, never set `VITE_HTTP_URL` / `VITE_WS_URL` (see "Dev servers and test data" above).
 
 <!-- shared-rules:start v=2a2a7c56 (synced from Hawkeye skills/project-setup/agent-files/shared-rules.md; edit it there) -->
+
 ## Shared rules (every project)
 
 Every repo carries the same copy of this section: how this codebase is documented and changed. Don't edit it here: change the source in Hawkeye (`skills/project-setup/agent-files/shared-rules.md`) and sync it to the repos with `pnpm agent-files`.
@@ -217,4 +218,5 @@ When a change alters what one of these says, update it in the same PR. Keep `AGE
 - Commit, push, open or merge a PR only when asked. Run the repo's checks (the Commands above) before calling a PR ready; when the repo has no CI, paste the local results in the PR.
 - After a merge, delete the branch locally and on `origin`. When cleaning up, compare a branch's content with `main`: `git branch --merged` misses squash merges.
 - Secrets are never printed, logged or committed. Keep `.env*` ignored and an `.env.example` instead.
+
 <!-- shared-rules:end -->
