@@ -63,7 +63,8 @@ Still on: the agents and their own vendors (OpenAI, Anthropic, Google, Cursor, O
 provider usage lookups with your own sign-in, GitHub, GitLab and Linear, the npm registry when you
 install or update an agent CLI, the LiteLLM price table on GitHub for the Usage page, and things
 you start yourself (theme search on open-vsx, speech-model downloads from Hugging Face). Agent
-feedback stays off unless you turn it on in Settings > Labs.
+feedback reports (Settings > Maintenance, "When I ask" by default upstream) are saved locally
+only: they are sent through the analytics service, which is gated off.
 
 ## Keeping it clean
 
