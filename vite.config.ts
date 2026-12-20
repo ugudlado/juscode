@@ -2,6 +2,7 @@ import "vite-plus/test/config";
 import { defineConfig } from "vite-plus";
 import * as NodeURL from "node:url";
 import { remoteCacheUrl } from "./infra/task-cache/src/remoteCache.ts";
+import { UPSTREAM_TASK_CACHE_ENABLED } from "./packages/shared/src/cleanBuild.ts";
 import { cachedTestInclude, cachedTestTasks } from "./scripts/lib/cached-tests.ts";
 import { cliTestFiles } from "./scripts/lib/cli-test-files.ts";
 import { testWorkerLimit } from "./packages/shared/src/testing/workerLimit.ts";
@@ -114,7 +115,8 @@ const RESTRICTED_PULL_REQUEST_GLYPH_IMPORTS = {
 };
 
 // Vite+ supports remote configuration before its published types include it.
-const cacheUrl = remoteCacheUrl(import.meta.dirname);
+// juscode: never send build inputs to upstream's remote task cache, whatever the env says.
+const cacheUrl = UPSTREAM_TASK_CACHE_ENABLED ? remoteCacheUrl(import.meta.dirname) : undefined;
 const taskCacheConfig = {
   scripts: false,
   ...(cacheUrl ? { remote: { url: cacheUrl } } : {}),

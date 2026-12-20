@@ -30,6 +30,8 @@ const GATES = {
   UPSTREAM_HOSTED_APP_ENABLED: "false",
   PROVIDER_UPDATE_CHECK_ENABLED: "false",
   SPEECH_CLEANUP_MODEL_DOWNLOAD_ENABLED: "false",
+  GITHUB_STAR_PROMPT_ENABLED: "false",
+  UPSTREAM_TASK_CACHE_ENABLED: "false",
   RELEASE_REPOSITORY: '"ugudlado/juscode"',
 };
 
@@ -72,6 +74,7 @@ const PATCHES = {
   "apps/server/src/provider/Drivers/AntigravityDriver.ts": 1,
   "apps/server/src/speech/cleanup/CleanupTagger.ts": 1,
   "apps/web/src/components/GitHubStarPrompt.tsx": 1,
+  "vite.config.ts": 1,
 };
 
 // File -> [call, the only form it may take]. These stop calls home whose URLs are built in code, out of the host
@@ -101,7 +104,7 @@ const SINKS = {
   "upstream-raw": /raw\.githubusercontent\.com\/pingdotgg/gi,
   "upstream-repo": /pingdotgg\/t3code/gi,
   "login-file":
-    /\.claude\.json|auth\.json|opencode\.db|credentials\.json|\.netrc|find-generic-password|keytar/gi,
+    /\.claude\.json|auth\.json|opencode\.db|credentials\.json|\.git-credentials|\.netrc|find-(?:generic|internet)-password|keytar/gi,
   // Hosts already accepted once still get a per-file count: a new call site to one needs a look.
   "npm-registry": /registry\.npmjs\.org/gi,
   "github-api": /api\.github\.com/gi,
@@ -110,7 +113,7 @@ const SINKS = {
   "t3-hosts": /\bt3\.codes\b|\bt3\.sh\b/gi,
   // Requests whose URL is built in code carry no host literal; count the calls instead.
   "http-call":
-    /\bHttpClientRequest\.(?:get|post|put|patch|del|head|options|make)\(|\bfetch\(|\bnew (?:WebSocket|EventSource)\(|\.sendBeacon\(/g,
+    /\bHttpClientRequest\.(?:get|post|put|patch|del|head|options|make)\(|\b(?:HttpClient|client)\.(?:get|post|put|patch|del|head|execute)\(|\bfetch\(|\bnew (?:WebSocket|EventSource)\(|\.sendBeacon\(/g,
 };
 
 const SCAN = [
@@ -124,16 +127,17 @@ const SCAN = [
   "apps/web/package.json",
   "apps/desktop/package.json",
   "apps/mobile/package.json",
+  "apps/mobile-nitro/src",
   "scripts",
-  "infra",
+  "infra/task-cache",
   "vite.config.ts",
   ".task-cache.json",
 ];
 const SKIP =
-  /\.test\.tsx?$|\/__tests__\/|\/testkit\/|\/fixtures\/|\/i18n\/translations\/|\.md$|\.snap$|^scripts\/clean-guard\./;
+  /\.test\.tsx?$|\/__tests__\/|\/testkit\/|\/fixtures\/|\/i18n\/translations\/|\.md$|\.snap$|\.story\.tsx?$|\/stories\/|^scripts\/clean-guard\./;
 // Dependencies of what the fork ships. A new package is a new place a call home can hide.
 const DEP_MANIFESTS =
-  /^(package\.json|apps\/(server|web|desktop|mobile)\/package\.json|packages\/[^/]+\/package\.json)$/;
+  /^(package\.json|scripts\/package\.json|apps\/(server|web|desktop|mobile)\/package\.json|apps\/mobile\/modules\/[^/]+\/package\.json|packages\/[^/]+\/package\.json)$/;
 const DEP_FIELDS = ["dependencies", "devDependencies", "optionalDependencies", "peerDependencies"];
 
 const problems = [];
@@ -186,27 +190,29 @@ for (const file of execFileSync(
     problems.push(`${file} names apps/mobile-nitro, which has no juscode gates`);
 }
 
-// Upstream's task cache sends build inputs to t3-task-cache.pinglabs.workers.dev once installed.
+// vite.config.ts gates the cache URL; installed, upstream's task cache also hooks every vp run.
 const home = NodeOS.homedir();
-for (const name of ["VP_REMOTE_CACHE", "VP_T3_TASK_CACHE_MODE"]) {
-  if (process.env[name]) problems.push(`${name} is set: upstream's remote task cache is on`);
-}
-for (const dir of [".config/t3-task-cache", ".local/share/t3-task-cache"]) {
-  if (existsSync(NodePath.join(home, dir)))
-    problems.push(`~/${dir} exists: upstream's remote task cache is installed (uninstall it)`);
+for (const path of [
+  ".config/t3-task-cache",
+  ".local/share/t3-task-cache",
+  ".config/vite-plus/run-hook.json",
+]) {
+  if (existsSync(NodePath.join(home, path)))
+    problems.push(`~/${path} exists: upstream's remote task cache is installed (uninstall it)`);
 }
 
 const deps = new Set();
 for (const file of execFileSync(
   "git",
-  ["ls-files", "--", "package.json", "apps/*/package.json", "packages/*/package.json"],
+  ["ls-files", "--", "package.json", "scripts/package.json", "apps", "packages"],
   { encoding: "utf8" },
 )
   .split("\n")
   .filter((file) => DEP_MANIFESTS.test(file))) {
   const manifest = JSON.parse(readFileSync(file, "utf8"));
   for (const field of DEP_FIELDS)
-    for (const name of Object.keys(manifest[field] ?? {})) deps.add(name);
+    for (const [name, spec] of Object.entries(manifest[field] ?? {}))
+      if (!String(spec).startsWith("workspace:")) deps.add(name);
 }
 
 const files = execFileSync("git", ["ls-files", "--", ...SCAN], { encoding: "utf8" })
