@@ -5,7 +5,7 @@
     "t3-cloud": 3
   },
   "apps/server/src/mcp/AgentMcpServers.ts": {
-    "login-file": 2
+    "login-file": 3
   },
   "apps/server/src/mcp/McpServerIcons.ts": {
     "axiom": 2
@@ -20,7 +20,7 @@
     "login-file": 1
   },
   "apps/server/src/provider/Drivers/CodexDriver.ts": {
-    "login-file": 5
+    "login-file": 6
   },
   "apps/server/src/provider/Drivers/CodexHomeLayout.ts": {
     "login-file": 4
@@ -53,7 +53,7 @@
     "login-file": 1
   },
   "packages/provider-opencode/src/server/usageLimits.ts": {
-    "login-file": 3
+    "login-file": 4
   },
   "packages/shared/src/cleanBuild.ts": {
     "posthog": 1,

@@ -63,6 +63,8 @@
   "linear.app",
   "login.tailscale.com",
   "machine.tailnet.ts.net",
+  "mcp.linear.app",
+  "modelcontextprotocol.io",
   "monalisa.ghe.com",
   "moonbase.tail9f3a.ts.net",
   "muse.ai",
@@ -97,6 +99,7 @@
   "studio-gpu.t3.sh",
   "support.google.com",
   "suspense-vps.hel1.t3.sh",
+  "t2.gstatic.com",
   "t3.chat",
   "t3.codes",
   "tailwindcss.com",
@@ -113,6 +116,7 @@
   "www.jsonrpc.org",
   "www.meta.com",
   "www.nayuki.io",
+  "www.unicode.org",
   "www.w3.org",
   "x.ai"
 ]
