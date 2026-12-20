@@ -1,5 +1,6 @@
 import { AuthSettingsWriteScope } from "@t3tools/contracts/auth";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import { GITHUB_STAR_PROMPT_ENABLED } from "@t3tools/shared/cleanBuild";
 import {
   asksAfterPrompts,
   GITHUB_STAR_PROMPT_DISMISSED_KEY,
@@ -277,6 +278,7 @@ async function starRepository(environmentId: EnvironmentId) {
  * or once the environment's GitHub account starred the repo.
  */
 export async function recordPromptSent(environmentId: EnvironmentId): Promise<void> {
+  if (!GITHUB_STAR_PROMPT_ENABLED) return; // juscode: never check for or ask for a star upstream
   if (shownThisSession || promptCheckInFlight || isDismissedAnywhere()) return;
   try {
     const sent = (getLocalStorageItem(SENT_KEY, Schema.Number) ?? 0) + 1;
