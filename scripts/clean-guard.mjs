@@ -3,12 +3,15 @@
 // no new telemetry sink, login-file read or network host appears. `--update` accepts reviewed ones.
 import * as NodeChildProcess from "node:child_process";
 import * as NodeFS from "node:fs";
+import * as NodeOS from "node:os";
+import * as NodePath from "node:path";
 
 const { execFileSync } = NodeChildProcess;
-const { readFileSync, writeFileSync } = NodeFS;
+const { existsSync, readFileSync, writeFileSync } = NodeFS;
 
 const ALLOWLIST = "scripts/clean-guard.allowlist.json";
 const HOSTS = "scripts/clean-guard.hosts.json";
+const DEPS = "scripts/clean-guard.deps.json";
 // Hosts in shipped source; a new one is a possible new destination and needs a look.
 const HOST_PATTERN = /\b(?:https?|wss?):\/\/([a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,})/gi;
 const PLACEHOLDER_HOST = /(^|\.)(example\.(com|org|net)|invalid|test|localhost)$/;
@@ -96,7 +99,18 @@ const SINKS = {
   "favicon-proxy":
     /google\.com\/s2\/favicons|gstatic\.com\/faviconV2|icons\.duckduckgo\.com|favicone\.com/gi,
   "upstream-raw": /raw\.githubusercontent\.com\/pingdotgg/gi,
-  "login-file": /\.claude\.json|auth\.json/gi,
+  "upstream-repo": /pingdotgg\/t3code/gi,
+  "login-file":
+    /\.claude\.json|auth\.json|opencode\.db|credentials\.json|\.netrc|find-generic-password|keytar/gi,
+  // Hosts already accepted once still get a per-file count: a new call site to one needs a look.
+  "npm-registry": /registry\.npmjs\.org/gi,
+  "github-api": /api\.github\.com/gi,
+  "google-storage": /storage\.googleapis\.com/gi,
+  huggingface: /huggingface\.co/gi,
+  "t3-hosts": /\bt3\.codes\b|\bt3\.sh\b/gi,
+  // Requests whose URL is built in code carry no host literal; count the calls instead.
+  "http-call":
+    /\bHttpClientRequest\.(?:get|post|put|patch|del|head|options|make)\(|\bfetch\(|\bnew (?:WebSocket|EventSource)\(|\.sendBeacon\(/g,
 };
 
 const SCAN = [
@@ -110,10 +124,17 @@ const SCAN = [
   "apps/web/package.json",
   "apps/desktop/package.json",
   "apps/mobile/package.json",
-  "scripts/build-desktop-artifact.ts",
+  "scripts",
+  "infra",
+  "vite.config.ts",
+  ".task-cache.json",
 ];
 const SKIP =
-  /\.test\.tsx?$|\/__tests__\/|\/testkit\/|\/fixtures\/|\/i18n\/translations\/|\.md$|\.snap$/;
+  /\.test\.tsx?$|\/__tests__\/|\/testkit\/|\/fixtures\/|\/i18n\/translations\/|\.md$|\.snap$|^scripts\/clean-guard\./;
+// Dependencies of what the fork ships. A new package is a new place a call home can hide.
+const DEP_MANIFESTS =
+  /^(package\.json|apps\/(server|web|desktop|mobile)\/package\.json|packages\/[^/]+\/package\.json)$/;
+const DEP_FIELDS = ["dependencies", "devDependencies", "optionalDependencies", "peerDependencies"];
 
 const problems = [];
 
@@ -149,6 +170,43 @@ for (const [file, [call, required]] of Object.entries(REQUIRED_CALLS)) {
       `${file} must have exactly one \`${call}\` call, a line of its own: \`${required}\``,
     );
   }
+}
+
+// apps/mobile-nitro has no gates; it stays safe only while no fork build script builds it.
+for (const file of execFileSync(
+  "git",
+  ["ls-files", "--", "scripts/clean-*", ":!scripts/clean-guard.*"],
+  {
+    encoding: "utf8",
+  },
+)
+  .split("\n")
+  .filter(Boolean)) {
+  if (readFileSync(file, "utf8").includes("mobile-nitro"))
+    problems.push(`${file} names apps/mobile-nitro, which has no juscode gates`);
+}
+
+// Upstream's task cache sends build inputs to t3-task-cache.pinglabs.workers.dev once installed.
+const home = NodeOS.homedir();
+for (const name of ["VP_REMOTE_CACHE", "VP_T3_TASK_CACHE_MODE"]) {
+  if (process.env[name]) problems.push(`${name} is set: upstream's remote task cache is on`);
+}
+for (const dir of [".config/t3-task-cache", ".local/share/t3-task-cache"]) {
+  if (existsSync(NodePath.join(home, dir)))
+    problems.push(`~/${dir} exists: upstream's remote task cache is installed (uninstall it)`);
+}
+
+const deps = new Set();
+for (const file of execFileSync(
+  "git",
+  ["ls-files", "--", "package.json", "apps/*/package.json", "packages/*/package.json"],
+  { encoding: "utf8" },
+)
+  .split("\n")
+  .filter((file) => DEP_MANIFESTS.test(file))) {
+  const manifest = JSON.parse(readFileSync(file, "utf8"));
+  for (const field of DEP_FIELDS)
+    for (const name of Object.keys(manifest[field] ?? {})) deps.add(name);
 }
 
 const files = execFileSync("git", ["ls-files", "--", ...SCAN], { encoding: "utf8" })
@@ -206,12 +264,18 @@ if (process.argv.includes("--update")) {
   );
   writeFileSync(ALLOWLIST, `${JSON.stringify(sorted, null, 2)}\n`);
   writeFileSync(HOSTS, `${JSON.stringify([...hosts].sort(), null, 2)}\n`);
+  writeFileSync(DEPS, `${JSON.stringify([...deps].sort(), null, 2)}\n`);
   console.log(`clean-guard: wrote ${ALLOWLIST} (${Object.keys(sorted).length} files)`);
   console.log(`clean-guard: wrote ${HOSTS} (${hosts.size} hosts)`);
+  console.log(`clean-guard: wrote ${DEPS} (${deps.size} packages)`);
 } else {
   const knownHosts = new Set(JSON.parse(readFileSync(HOSTS, "utf8")));
   for (const host of [...hosts].sort()) {
-    if (!knownHosts.has(host)) problems.push(`new network host in shipped source: ${host}`);
+    if (!knownHosts.has(host)) problems.push(`new network host: ${host}`);
+  }
+  const knownDeps = new Set(existsSync(DEPS) ? JSON.parse(readFileSync(DEPS, "utf8")) : []);
+  for (const dep of [...deps].sort()) {
+    if (!knownDeps.has(dep)) problems.push(`new dependency: ${dep}`);
   }
   const allowed = JSON.parse(readFileSync(ALLOWLIST, "utf8"));
   for (const file of new Set([...Object.keys(counts), ...Object.keys(allowed)])) {
