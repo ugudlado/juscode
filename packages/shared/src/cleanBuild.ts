@@ -41,6 +41,9 @@ export const DESKTOP_AUTO_UPDATE_ENABLED = false;
  */
 export const GITHUB_STAR_PROMPT_ENABLED = false;
 
+/** Upstream's remote build cache (t3-task-cache.pinglabs.workers.dev), which gets build inputs. */
+export const UPSTREAM_TASK_CACHE_ENABLED = false;
+
 /** Upstream's model-manifest.json on raw.githubusercontent.com; the bundled copy is used. */
 export const MODEL_MANIFEST_FETCH_ENABLED = false;
 

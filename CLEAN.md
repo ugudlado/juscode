@@ -87,8 +87,10 @@ only: they are sent through the analytics service, which is gated off.
   hosts that matter even once accepted (npm, the GitHub API, `*.t3.codes`...) and request calls
   whose URL is built in code; fails on a dependency not in `scripts/clean-guard.deps.json`; fails if
   a fork build script names `apps/mobile-nitro`, which has no gates; and fails if upstream's remote
-  task cache is installed on the machine. It scans `scripts/` and `infra/` too. Accept reviewed,
-  safe ones with `node scripts/clean-guard.mjs --update`.
+  task cache is installed on the machine (`vite.config.ts` also ignores its URL,
+  `UPSTREAM_TASK_CACHE_ENABLED`). It scans `scripts/`, `infra/task-cache` and `apps/mobile-nitro/src`
+  too, but not dependency versions, overrides or the lockfile. Accept reviewed, safe ones with
+  `node scripts/clean-guard.mjs --update`.
 - [`.orchestrator/juscode`](./.orchestrator/juscode/README.md) is the weekly sync and release, an
   orchestrator workflow that a JusCode scheduled task on the Mac starts every Sunday at 10:00 IST:
   an upstream summary, the rebase and checks, an independent audit for data leaving the machine,
