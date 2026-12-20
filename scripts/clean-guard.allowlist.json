@@ -1,20 +1,156 @@
 {
+  "apps/desktop/src/electron/FrontendServer.ts": {
+    "http-call": 1
+  },
+  "apps/desktop/src/ipc/methods/window.ts": {
+    "http-call": 2
+  },
+  "apps/desktop/src/preview/FaviconCapture.ts": {
+    "http-call": 1
+  },
+  "apps/desktop/src/window/DesktopFrontendPages.ts": {
+    "t3-hosts": 2
+  },
   "apps/mobile/app.config.ts": {
     "axiom": 1,
     "expo-ota": 1,
-    "t3-cloud": 3
+    "t3-cloud": 3,
+    "t3-hosts": 6
+  },
+  "apps/mobile/src/features/browser/PreviewStreamWebView.tsx": {
+    "http-call": 1
+  },
+  "apps/mobile/src/features/files/ZipArchiveView.tsx": {
+    "http-call": 1
+  },
+  "apps/mobile/src/features/pull-requests/botBadgeImages.ts": {
+    "google-storage": 1
+  },
+  "apps/mobile/src/features/settings/environment-maintenance.ts": {
+    "http-call": 1
+  },
+  "apps/mobile/src/features/settings/lib/legal-document-url.ts": {
+    "t3-hosts": 1
+  },
+  "apps/mobile/src/features/showcase/showcaseEnvironmentRows.ts": {
+    "t3-hosts": 4
+  },
+  "apps/mobile/src/features/threads/ThreadMarkdownImage.tsx": {
+    "http-call": 1
+  },
+  "apps/mobile/src/lib/attachmentDocument.ts": {
+    "http-call": 1
+  },
+  "apps/server/package.json": {
+    "upstream-repo": 1
+  },
+  "apps/server/src/auth/McpOAuth.ts": {
+    "t3-hosts": 1
+  },
+  "apps/server/src/cli/install.ts": {
+    "t3-hosts": 2
+  },
+  "apps/server/src/cli/pair.ts": {
+    "http-call": 1
+  },
+  "apps/server/src/cli/update.ts": {
+    "upstream-repo": 2,
+    "github-api": 1,
+    "http-call": 1
+  },
+  "apps/server/src/cloud/CliTokenManager.ts": {
+    "http-call": 3
+  },
+  "apps/server/src/cloud/CloudLink.ts": {
+    "http-call": 1
+  },
+  "apps/server/src/cloud/HostEnrollment.ts": {
+    "http-call": 1
+  },
+  "apps/server/src/cloud/npmRelease.ts": {
+    "npm-registry": 1
+  },
+  "apps/server/src/cloud/pinnedRuntime.ts": {
+    "github-api": 1,
+    "http-call": 2
+  },
+  "apps/server/src/cloud/publicConfig.ts": {
+    "t3-hosts": 2
+  },
+  "apps/server/src/cloud/servicePreflight.ts": {
+    "t3-hosts": 1
+  },
+  "apps/server/src/device/AgentDeviceTarget.ts": {
+    "http-call": 1
+  },
+  "apps/server/src/device/DeviceHubOperations.ts": {
+    "http-call": 4
+  },
+  "apps/server/src/device/DeviceHubProxy.ts": {
+    "http-call": 1
+  },
+  "apps/server/src/device/EasDeviceHost.ts": {
+    "http-call": 2
+  },
+  "apps/server/src/device/SimlockDeviceHost.ts": {
+    "http-call": 3
+  },
+  "apps/server/src/device/sshDeviceScript.ts": {
+    "http-call": 1
   },
   "apps/server/src/mcp/AgentMcpServers.ts": {
     "login-file": 3
   },
+  "apps/server/src/mcp/McpClientOAuth.ts": {
+    "http-call": 5
+  },
+  "apps/server/src/mcp/McpGatewayHttp.ts": {
+    "http-call": 1
+  },
   "apps/server/src/mcp/McpServerIcons.ts": {
-    "axiom": 2
+    "axiom": 2,
+    "http-call": 1
   },
   "apps/server/src/orchestration-v2/Adapters/ClaudeAdapter.ts": {
     "login-file": 3
   },
+  "apps/server/src/peer/PeerMcpClient.ts": {
+    "http-call": 1
+  },
+  "apps/server/src/peer/PeerNameLookup.ts": {
+    "http-call": 1
+  },
+  "apps/server/src/peer/PeerThreadRelay.ts": {
+    "http-call": 1
+  },
+  "apps/server/src/peer/handoff/ThreadHandoff.ts": {
+    "http-call": 1
+  },
+  "apps/server/src/policy/policyTemplates.ts": {
+    "t3-hosts": 1
+  },
+  "apps/server/src/preview/PreviewBrowser.ts": {
+    "google-storage": 2,
+    "http-call": 1
+  },
+  "apps/server/src/project/ManagedProjectFolders.ts": {
+    "t3-hosts": 1
+  },
+  "apps/server/src/provider/AntigravityInstallation.ts": {
+    "http-call": 1
+  },
+  "apps/server/src/provider/CodexChatGptAuth.ts": {
+    "http-call": 2
+  },
+  "apps/server/src/provider/CodexChatGptModels.ts": {
+    "http-call": 1
+  },
   "apps/server/src/provider/CodexCliAuth.ts": {
     "login-file": 1
+  },
+  "apps/server/src/provider/CodexInstallation.ts": {
+    "npm-registry": 1,
+    "http-call": 3
   },
   "apps/server/src/provider/Drivers/ClaudeSkills.ts": {
     "login-file": 1
@@ -26,43 +162,509 @@
     "login-file": 4
   },
   "apps/server/src/provider/ModelManifest.ts": {
-    "upstream-raw": 1
+    "upstream-raw": 1,
+    "upstream-repo": 1
+  },
+  "apps/server/src/provider/antigravityCliRelease.ts": {
+    "google-storage": 1
   },
   "apps/server/src/provider/claudeResetCredits.ts": {
-    "login-file": 2
+    "login-file": 3,
+    "http-call": 2
+  },
+  "apps/server/src/pullRequest/PullRequestReviewGuideService.ts": {
+    "http-call": 2
+  },
+  "apps/server/src/speech/CloudSpeech.ts": {
+    "http-call": 8
+  },
+  "apps/server/src/speech/LocalSpeechSynthesis.ts": {
+    "huggingface": 4
+  },
+  "apps/server/src/speech/OpenRouterSignIn.ts": {
+    "http-call": 1
+  },
+  "apps/server/src/speech/SpeechModelStore.ts": {
+    "huggingface": 1,
+    "http-call": 1
+  },
+  "apps/server/src/speech/cleanup/CleanupTagger.ts": {
+    "http-call": 1
   },
   "apps/server/src/telemetry/AnalyticsService.ts": {
-    "ingest.t3.codes": 1
+    "ingest.t3.codes": 1,
+    "t3-hosts": 1,
+    "http-call": 1
+  },
+  "apps/server/src/textGeneration/textGeneratorDrivers.ts": {
+    "http-call": 4
+  },
+  "apps/server/src/triage/TriageService.ts": {
+    "upstream-repo": 1,
+    "t3-hosts": 1
   },
   "apps/server/src/triage/triagePrompt.ts": {
-    "upstream-raw": 1
+    "upstream-raw": 1,
+    "upstream-repo": 7,
+    "t3-hosts": 1
+  },
+  "apps/server/src/usage/UsageLimitSources.ts": {
+    "http-call": 1
+  },
+  "apps/server/src/usage/UsageService.ts": {
+    "github-api": 1
+  },
+  "apps/server/src/usage/cliproxyApi.ts": {
+    "http-call": 2
   },
   "apps/server/src/vcs/checkpointCaptureIndex.ts": {
     "other-sdk": 2
   },
+  "apps/web/src/components/ChatView.logic.ts": {
+    "http-call": 1
+  },
+  "apps/web/src/components/chat/useComposerContextImport.ts": {
+    "http-call": 1
+  },
+  "apps/web/src/components/desktopUpdate.logic.ts": {
+    "upstream-repo": 1
+  },
+  "apps/web/src/components/device/deviceFold.ts": {
+    "http-call": 1
+  },
+  "apps/web/src/components/device/deviceHubApi.ts": {
+    "http-call": 2
+  },
+  "apps/web/src/components/files/AttachmentFilePreview.tsx": {
+    "http-call": 2
+  },
+  "apps/web/src/components/files/FilePreviewPanel.tsx": {
+    "http-call": 2
+  },
+  "apps/web/src/components/files/FontViewer.tsx": {
+    "http-call": 1
+  },
+  "apps/web/src/components/files/LargeTextViewer.tsx": {
+    "http-call": 1
+  },
+  "apps/web/src/components/files/diskImage.ts": {
+    "http-call": 1
+  },
+  "apps/web/src/components/files/largeText.worker.ts": {
+    "http-call": 1
+  },
+  "apps/web/src/components/files/office/word-images.ts": {
+    "http-call": 1
+  },
+  "apps/web/src/components/files/pdfDocument.ts": {
+    "http-call": 2
+  },
+  "apps/web/src/components/files/readBoundedDocument.ts": {
+    "http-call": 1
+  },
+  "apps/web/src/components/files/voiceWaveform.ts": {
+    "http-call": 1
+  },
+  "apps/web/src/components/guest/GuestPage.tsx": {
+    "http-call": 4
+  },
+  "apps/web/src/components/guest/guestTurnItemSource.ts": {
+    "http-call": 2
+  },
+  "apps/web/src/components/media/mediaContent.ts": {
+    "http-call": 3
+  },
+  "apps/web/src/components/pullRequest/PullRequestMarkdown.tsx": {
+    "http-call": 1
+  },
+  "apps/web/src/components/settings/AcpRegistryIcon.tsx": {
+    "http-call": 1
+  },
+  "apps/web/src/components/settings/MultipleAccountsNote.tsx": {
+    "upstream-repo": 1
+  },
   "apps/web/src/components/settings/ProviderSettingsForm.tsx": {
     "login-file": 4
+  },
+  "apps/web/src/components/workflows/WorkflowInbox.tsx": {
+    "upstream-repo": 1
+  },
+  "apps/web/src/legalLinks.ts": {
+    "t3-hosts": 1
+  },
+  "apps/web/src/lib/runtime.ts": {
+    "http-call": 1
+  },
+  "apps/web/src/observability/browserTraceExporter.ts": {
+    "http-call": 1
+  },
+  "apps/web/src/speech/browserVoiceInput.ts": {
+    "http-call": 2
+  },
+  "apps/web/src/speech/useEnvironmentSpeechInput.ts": {
+    "http-call": 1
+  },
+  "apps/web/src/themeBackground.ts": {
+    "http-call": 1
+  },
+  "apps/web/src/threadNotifications.ts": {
+    "http-call": 1
+  },
+  "infra/relay/scripts/tunnel-census.ts": {
+    "http-call": 1
+  },
+  "infra/relay/src/accounts/AccountEmails.ts": {
+    "t3-hosts": 5
+  },
+  "infra/relay/src/agentActivity/ApnsClient.ts": {
+    "http-call": 2
+  },
+  "infra/relay/src/agentActivity/FcmClient.ts": {
+    "http-call": 2
+  },
+  "infra/relay/src/databaseHealth.ts": {
+    "http-call": 2
+  },
+  "infra/relay/src/hooks/upstream.ts": {
+    "http-call": 1
+  },
+  "infra/relay/src/mobileTelemetry/MobileTelemetry.ts": {
+    "axiom": 1,
+    "http-call": 1
+  },
+  "infra/relay/src/mobileTelemetry/monitoring.ts": {
+    "upstream-repo": 1
+  },
+  "infra/relay/src/monitoring.ts": {
+    "t3-cloud": 1,
+    "upstream-repo": 1,
+    "t3-hosts": 1
+  },
+  "infra/relay/src/previewTunnelSweep.ts": {
+    "http-call": 2
+  },
+  "infra/relay/src/t3chat/T3ChatAccounts.ts": {
+    "http-call": 1
+  },
+  "infra/relay/stories/AccountDeletionAndTelemetry.story.ts": {
+    "axiom": 1
+  },
+  "infra/state-key/alchemy.run.ts": {
+    "upstream-repo": 1
+  },
+  "infra/task-cache/scripts/install-ci.ts": {
+    "upstream-repo": 1,
+    "login-file": 1
+  },
+  "infra/task-cache/scripts/install.ts": {
+    "login-file": 3,
+    "http-call": 1
+  },
+  "infra/task-cache/scripts/smoke.ts": {
+    "login-file": 2,
+    "http-call": 2
+  },
+  "infra/task-cache/src/remoteCache.ts": {
+    "login-file": 1
+  },
+  "infra/task-cache/src/telemetry.ts": {
+    "login-file": 1,
+    "http-call": 2
+  },
+  "infra/task-cache/vendor/vite-plus-remote-cache-cloudflare/src/auth.ts": {
+    "http-call": 1
+  },
+  "infra/task-cache/vendor/vite-plus-remote-cache-cloudflare/src/index.ts": {
+    "http-call": 1
+  },
+  "packages/client-runtime/src/device/modelScene.ts": {
+    "http-call": 1
+  },
+  "packages/client-runtime/src/device/screenshot.ts": {
+    "http-call": 1
+  },
+  "packages/client-runtime/src/device/stream.ts": {
+    "http-call": 7
+  },
+  "packages/client-runtime/src/githubStarPrompt.ts": {
+    "upstream-repo": 1
+  },
+  "packages/client-runtime/src/preview/serverBrowserStream.ts": {
+    "http-call": 2
+  },
+  "packages/client-runtime/src/threadRowPreviewThreads.ts": {
+    "upstream-repo": 4
+  },
+  "packages/client-runtime/src/voice-input/stream.ts": {
+    "http-call": 1
+  },
+  "packages/client-runtime/stories/EnvironmentHttpAuth.story.ts": {
+    "http-call": 21
+  },
+  "packages/contracts/src/environmentHttp.ts": {
+    "upstream-repo": 1
   },
   "packages/contracts/src/settings.ts": {
     "login-file": 2
   },
+  "packages/contracts/src/t3ProjectFile.ts": {
+    "t3-hosts": 2
+  },
+  "packages/effect-codex-app-server/scripts/generate.ts": {
+    "github-api": 2,
+    "http-call": 1
+  },
+  "packages/issue-tracker-jira/src/server/JiraApi.ts": {
+    "http-call": 1
+  },
   "packages/issue-tracker-linear/schema/linear.graphql": {
     "posthog": 6
+  },
+  "packages/provider-acp-registry/src/server/AcpRegistrySupport.ts": {
+    "http-call": 2
+  },
+  "packages/provider-acp-registry/src/server/sessionPages.ts": {
+    "http-call": 1
+  },
+  "packages/provider-core/src/server/maintenanceResolver.ts": {
+    "npm-registry": 1,
+    "http-call": 1
+  },
+  "packages/provider-cursor/src/server/CursorSdkCatalog.ts": {
+    "http-call": 1
+  },
+  "packages/provider-cursor/src/server/accountUsage.ts": {
+    "http-call": 2
+  },
+  "packages/provider-cursor/src/server/apiKey.ts": {
+    "http-call": 1
+  },
+  "packages/provider-cursor/src/server/usageLimits.ts": {
+    "http-call": 1
+  },
+  "packages/provider-fx/src/server/maintenance.ts": {
+    "http-call": 1
+  },
+  "packages/provider-muse/src/server/maintenance.ts": {
+    "http-call": 1
+  },
+  "packages/provider-opencode/src/server/OpenCodeRuntime.ts": {
+    "login-file": 1
   },
   "packages/provider-opencode/src/server/driver.ts": {
     "login-file": 1
   },
-  "packages/provider-opencode/src/server/usageLimits.ts": {
+  "packages/provider-opencode/src/server/usage.ts": {
     "login-file": 4
+  },
+  "packages/provider-opencode/src/server/usageLimits.ts": {
+    "login-file": 5,
+    "http-call": 1
+  },
+  "packages/provider-opencode/src/server/versionProbe.ts": {
+    "http-call": 1
+  },
+  "packages/provider-pi/src/server/mcpExtensionSource.ts": {
+    "http-call": 2
   },
   "packages/shared/src/cleanBuild.ts": {
     "posthog": 1,
-    "ingest.t3.codes": 1
+    "ingest.t3.codes": 1,
+    "t3-hosts": 4
+  },
+  "packages/shared/src/cliRelease.ts": {
+    "github-api": 1,
+    "t3-hosts": 2
+  },
+  "packages/shared/src/connectAuth.ts": {
+    "t3-hosts": 1
   },
   "packages/shared/src/favicon.ts": {
     "favicon-proxy": 1
   },
+  "packages/shared/src/httpReadiness.ts": {
+    "http-call": 1
+  },
+  "packages/shared/src/openVsxThemes.ts": {
+    "http-call": 7
+  },
+  "packages/shared/src/providerAuthReturnUrl.ts": {
+    "t3-hosts": 1
+  },
+  "packages/shared/src/readAloud.ts": {
+    "t3-hosts": 1
+  },
+  "packages/shared/src/relayClient.ts": {
+    "http-call": 1
+  },
   "packages/shared/src/relayTracing.ts": {
     "axiom": 1
+  },
+  "packages/source-control-bitbucket/src/server/BitbucketApi.ts": {
+    "http-call": 11
+  },
+  "packages/source-control-cursor-origin/src/server/OriginCli.ts": {
+    "http-call": 2
+  },
+  "packages/source-control-forgejo/src/server/ForgejoCli.ts": {
+    "http-call": 1
+  },
+  "packages/source-control-gitcafe/src/server/GitCafeApi.ts": {
+    "http-call": 1
+  },
+  "packages/source-control-github/src/server/GitHubAppSignIn.ts": {
+    "http-call": 1
+  },
+  "packages/source-control-github/src/server/GitHubRequestPolicy.ts": {
+    "github-api": 2
+  },
+  "packages/source-control-github/src/server/GitHubRest.ts": {
+    "http-call": 1
+  },
+  "packages/source-control-github/src/server/gitHubMediaFetch.ts": {
+    "http-call": 1
+  },
+  "packages/source-control-github/src/server/gitHubPullRequestEvents.ts": {
+    "github-api": 1,
+    "http-call": 1
+  },
+  "packages/source-control-github/src/server/githubStackRebase.ts": {
+    "t3-hosts": 1
+  },
+  "packages/source-control-tanstack-source/src/server/TanStackSourceApi.ts": {
+    "http-call": 1
+  },
+  "packages/source-control-tanstack-source/src/server/tanStackSourceEvents.ts": {
+    "http-call": 1
+  },
+  "packages/source-control-tanstack-source/src/server/tanStackSourceMediaFetch.ts": {
+    "http-call": 1
+  },
+  "packages/ssh/src/launcherTestHarness.ts": {
+    "t3-hosts": 2
+  },
+  "packages/ssh/src/tunnel.ts": {
+    "t3-hosts": 4
+  },
+  "packages/tailscale/src/tailscale.ts": {
+    "http-call": 1
+  },
+  "packages/terminal-ghostty/src/runtime.ts": {
+    "http-call": 2
+  },
+  "scripts/build-desktop-artifact.ts": {
+    "t3-hosts": 2
+  },
+  "scripts/clean-build-android.sh": {
+    "login-file": 1
+  },
+  "scripts/clean-vps-sync.sh": {
+    "upstream-repo": 1
+  },
+  "scripts/dev-fake-github.ts": {
+    "t3-hosts": 1
+  },
+  "scripts/generate-release-notes.ts": {
+    "http-call": 1
+  },
+  "scripts/install.ps1": {
+    "github-api": 1
+  },
+  "scripts/install.sh": {
+    "github-api": 1,
+    "t3-hosts": 1,
+    "http-call": 1
+  },
+  "scripts/lib/cli-external-packages.ts": {
+    "other-sdk": 2
+  },
+  "scripts/lib/third-party-licenses.ts": {
+    "http-call": 1
+  },
+  "scripts/metrics/core/forge.ts": {
+    "t3-hosts": 3
+  },
+  "scripts/metrics/mobile/mobile-metrics.ts": {
+    "t3-hosts": 1
+  },
+  "scripts/metrics/server/server-metrics.ts": {
+    "t3-hosts": 1,
+    "http-call": 3
+  },
+  "scripts/metrics/web/client-metrics.ts": {
+    "google-storage": 2,
+    "t3-hosts": 1
+  },
+  "scripts/mobile-behavior/environment.ts": {
+    "http-call": 2
+  },
+  "scripts/mobile-behavior/pool.ts": {
+    "http-call": 1
+  },
+  "scripts/mobile-native-client.ts": {
+    "upstream-repo": 1,
+    "login-file": 1,
+    "http-call": 5
+  },
+  "scripts/mobile-showcase-environment.ts": {
+    "upstream-repo": 2
+  },
+  "scripts/notify-discord-release.ts": {
+    "http-call": 1
+  },
+  "scripts/npm-launcher/t3.mjs": {
+    "upstream-repo": 2,
+    "http-call": 1
+  },
+  "scripts/scenarios/acp-refresh-keeps-deleted-session-removed.e2e.ts": {
+    "http-call": 2
+  },
+  "scripts/scenarios/add-project-tab-reaches-submit.e2e.ts": {
+    "upstream-repo": 1
+  },
+  "scripts/scenarios/archive-lists-thread-archived-elsewhere.e2e.ts": {
+    "http-call": 1
+  },
+  "scripts/scenarios/attachment-paste-survives-thread-switch.e2e.ts": {
+    "http-call": 2
+  },
+  "scripts/scenarios/closed-linked-thread-stays-closed-during-pairing.e2e.ts": {
+    "http-call": 1
+  },
+  "scripts/scenarios/codex-login-after-missing-home.e2e.ts": {
+    "login-file": 1
+  },
+  "scripts/scenarios/long-pr-description-keeps-video-preview.e2e.ts": {
+    "http-call": 1
+  },
+  "scripts/scenarios/padded-website-link-keeps-thread-url-label.e2e.ts": {
+    "t3-hosts": 1
+  },
+  "scripts/scenarios/pasted-thread-link-with-nested-brackets.e2e.ts": {
+    "t3-hosts": 1
+  },
+  "scripts/scenarios/pr-video-url-inside-inline-code.e2e.ts": {
+    "http-call": 1
+  },
+  "scripts/scenarios/pull-request-line-link-finishes-after-reconnect.e2e.ts": {
+    "http-call": 1
+  },
+  "scripts/scenarios/read-unencoded-delegated-thread.e2e.ts": {
+    "http-call": 1
+  },
+  "scripts/scenarios/slower-pull-request-reference-keeps-newer-selection.e2e.ts": {
+    "http-call": 1
+  },
+  "scripts/scenarios/t3.ts": {
+    "http-call": 1
+  },
+  "scripts/scenarios/thread-link-paste-after-list-code.e2e.ts": {
+    "t3-hosts": 1
+  },
+  "scripts/scenarios/webhook-log-keeps-whole-emoji.e2e.ts": {
+    "http-call": 2
+  },
+  "scripts/smoke-cli-archive.ts": {
+    "http-call": 1
   }
 }
