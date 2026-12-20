@@ -92,7 +92,8 @@ const SINKS = {
     /mixpanel|@segment\/|@amplitude\/|amplitude\.com|statsig|datadoghq|dd-trace|bugsnag|logrocket|hotjar|fullstory/gi,
   "expo-ota": /u\.expo\.dev/gi,
   "t3-cloud": /relay\.t3\.codes|clerk\.t3\.codes/gi,
-  "favicon-proxy": /google\.com\/s2\/favicons|icons\.duckduckgo\.com|favicone\.com/gi,
+  "favicon-proxy":
+    /google\.com\/s2\/favicons|gstatic\.com\/faviconV2|icons\.duckduckgo\.com|favicone\.com/gi,
   "upstream-raw": /raw\.githubusercontent\.com\/pingdotgg/gi,
   "login-file": /\.claude\.json|auth\.json/gi,
 };
