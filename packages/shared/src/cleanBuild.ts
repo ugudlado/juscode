@@ -35,6 +35,12 @@ export const APP_URL = "https://vmi3254961.tail4397c5.ts.net:8446";
 /** Desktop electron-updater feeds, including one a managed policy adds. */
 export const DESKTOP_AUTO_UPDATE_ENABLED = false;
 
+/**
+ * The toast asking for a star on upstream's GitHub repo, which first asks GitHub with your account
+ * whether you starred it. Off, the app never checks or asks.
+ */
+export const GITHUB_STAR_PROMPT_ENABLED = false;
+
 /** Upstream's model-manifest.json on raw.githubusercontent.com; the bundled copy is used. */
 export const MODEL_MANIFEST_FETCH_ENABLED = false;
 
