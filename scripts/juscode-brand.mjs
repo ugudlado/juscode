@@ -80,8 +80,12 @@ const EDITS = [
   ],
   ["apps/server/src/cloud/bootService.ts", '"t3 service install"', '"juscode service install"'],
   ["apps/server/src/cloud/bootService.ts", '"t3 service restart"', '"juscode service restart"'],
-  ["apps/server/src/cli/server.ts", 'Use "t3 --help"', 'Use "juscode --help"'],
-  ["apps/server/src/cli/server.ts", 'such as "t3 ./my-project"', 'such as "juscode ./my-project"'],
+  ["apps/server/src/cli/serverCommand.ts", 'Use "t3 --help"', 'Use "juscode --help"'],
+  [
+    "apps/server/src/cli/serverCommand.ts",
+    'such as "t3 ./my-project"',
+    'such as "juscode ./my-project"',
+  ],
   [
     "apps/web/src/components/T3Wordmark.tsx",
     'viewBox="15.5309 37 94.3941 56.96"',
