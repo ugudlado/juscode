@@ -68,6 +68,7 @@ const PATCHES = {
   "apps/server/src/provider/AntigravityInstallation.ts": 1,
   "apps/server/src/provider/Drivers/AntigravityDriver.ts": 1,
   "apps/server/src/speech/cleanup/CleanupTagger.ts": 1,
+  "apps/web/src/components/GitHubStarPrompt.tsx": 1,
 };
 
 // File -> [call, the only form it may take]. These stop calls home whose URLs are built in code, out of the host

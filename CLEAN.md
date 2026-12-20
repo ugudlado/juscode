@@ -52,6 +52,9 @@ Also gated off:
 - **Speech cleanup model**: upstream downloads a 27 MB tagger from `github.com/anomalyco/hex` on the
   first English dictation, unasked. Off; dictation keeps the word-list filler removal
   (`SPEECH_CLEANUP_MODEL_DOWNLOAD_ENABLED`, `apps/server/src/speech/cleanup/CleanupTagger.ts`).
+- **GitHub star prompt**: upstream asks GitHub, with your account, whether you starred
+  `pingdotgg/t3code` after a few prompts, then shows a toast asking for a star. Off; the app never
+  checks or asks (`GITHUB_STAR_PROMPT_ENABLED`, `apps/web/src/components/GitHubStarPrompt.tsx`).
 - **Upstream's installer and download links.** `scripts/install.ps1` installs the fork's
   releases, and the app's install, download and "report an issue" links point at this repo.
 - **Android app links** for `app.t3.codes`, which Android would verify against upstream at install.
