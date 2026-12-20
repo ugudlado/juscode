@@ -1,4 +1,7 @@
 {
+  "apps/desktop/src/backend/tailscaleEndpointProvider.ts": {
+    "http-call": 1
+  },
   "apps/desktop/src/electron/FrontendServer.ts": {
     "http-call": 1
   },
@@ -11,6 +14,43 @@
   "apps/desktop/src/window/DesktopFrontendPages.ts": {
     "t3-hosts": 2
   },
+  "apps/mobile-nitro/src/cloud/config.ts": {
+    "t3-cloud": 1,
+    "t3-hosts": 1
+  },
+  "apps/mobile-nitro/src/features/browser/PreviewStream.tsx": {
+    "http-call": 1
+  },
+  "apps/mobile-nitro/src/features/files/AttachmentScreen.tsx": {
+    "http-call": 1
+  },
+  "apps/mobile-nitro/src/features/files/ZipArchiveView.tsx": {
+    "http-call": 1
+  },
+  "apps/mobile-nitro/src/features/settings/AboutScreens.tsx": {
+    "t3-hosts": 4
+  },
+  "apps/mobile-nitro/src/features/settings/environmentUpdate.ts": {
+    "http-call": 1
+  },
+  "apps/mobile-nitro/src/features/thread/MessageMarkdown.tsx": {
+    "http-call": 1
+  },
+  "apps/mobile-nitro/src/navigation/appLinks.ts": {
+    "t3-hosts": 1
+  },
+  "apps/mobile-nitro/src/state/voice.ts": {
+    "login-file": 2
+  },
+  "apps/mobile-nitro/src/ui/ProjectFavicon.tsx": {
+    "http-call": 1
+  },
+  "apps/mobile-nitro/src/ui/RemoteImage.tsx": {
+    "http-call": 2
+  },
+  "apps/mobile-nitro/src/ui/dataImageUri.ts": {
+    "http-call": 1
+  },
   "apps/mobile/app.config.ts": {
     "axiom": 1,
     "expo-ota": 1,
@@ -21,6 +61,9 @@
     "http-call": 1
   },
   "apps/mobile/src/features/files/ZipArchiveView.tsx": {
+    "http-call": 1
+  },
+  "apps/mobile/src/features/files/useFullFileText.ts": {
     "http-call": 1
   },
   "apps/mobile/src/features/pull-requests/botBadgeImages.ts": {
@@ -51,7 +94,7 @@
     "t3-hosts": 2
   },
   "apps/server/src/cli/pair.ts": {
-    "http-call": 1
+    "http-call": 2
   },
   "apps/server/src/cli/update.ts": {
     "upstream-repo": 2,
@@ -114,6 +157,9 @@
   "apps/server/src/orchestration-v2/Adapters/ClaudeAdapter.ts": {
     "login-file": 3
   },
+  "apps/server/src/orchestration-v2/Adapters/CodexAdapter.ts": {
+    "http-call": 1
+  },
   "apps/server/src/peer/PeerMcpClient.ts": {
     "http-call": 1
   },
@@ -152,6 +198,9 @@
     "npm-registry": 1,
     "http-call": 3
   },
+  "apps/server/src/provider/Drivers/ClaudeMaintenance.ts": {
+    "http-call": 1
+  },
   "apps/server/src/provider/Drivers/ClaudeSkills.ts": {
     "login-file": 1
   },
@@ -165,12 +214,15 @@
     "upstream-raw": 1,
     "upstream-repo": 1
   },
+  "apps/server/src/provider/acp/AntigravityAcpSupport.ts": {
+    "http-call": 1
+  },
   "apps/server/src/provider/antigravityCliRelease.ts": {
     "google-storage": 1
   },
   "apps/server/src/provider/claudeResetCredits.ts": {
     "login-file": 3,
-    "http-call": 2
+    "http-call": 3
   },
   "apps/server/src/pullRequest/PullRequestReviewGuideService.ts": {
     "http-call": 2
@@ -250,6 +302,9 @@
   "apps/web/src/components/files/diskImage.ts": {
     "http-call": 1
   },
+  "apps/web/src/components/files/fullFileText.ts": {
+    "http-call": 1
+  },
   "apps/web/src/components/files/largeText.worker.ts": {
     "http-call": 1
   },
@@ -283,6 +338,9 @@
   "apps/web/src/components/settings/MultipleAccountsNote.tsx": {
     "upstream-repo": 1
   },
+  "apps/web/src/components/settings/OpenSourceLicenses.tsx": {
+    "http-call": 1
+  },
   "apps/web/src/components/settings/ProviderSettingsForm.tsx": {
     "login-file": 4
   },
@@ -309,48 +367,6 @@
   },
   "apps/web/src/threadNotifications.ts": {
     "http-call": 1
-  },
-  "infra/relay/scripts/tunnel-census.ts": {
-    "http-call": 1
-  },
-  "infra/relay/src/accounts/AccountEmails.ts": {
-    "t3-hosts": 5
-  },
-  "infra/relay/src/agentActivity/ApnsClient.ts": {
-    "http-call": 2
-  },
-  "infra/relay/src/agentActivity/FcmClient.ts": {
-    "http-call": 2
-  },
-  "infra/relay/src/databaseHealth.ts": {
-    "http-call": 2
-  },
-  "infra/relay/src/hooks/upstream.ts": {
-    "http-call": 1
-  },
-  "infra/relay/src/mobileTelemetry/MobileTelemetry.ts": {
-    "axiom": 1,
-    "http-call": 1
-  },
-  "infra/relay/src/mobileTelemetry/monitoring.ts": {
-    "upstream-repo": 1
-  },
-  "infra/relay/src/monitoring.ts": {
-    "t3-cloud": 1,
-    "upstream-repo": 1,
-    "t3-hosts": 1
-  },
-  "infra/relay/src/previewTunnelSweep.ts": {
-    "http-call": 2
-  },
-  "infra/relay/src/t3chat/T3ChatAccounts.ts": {
-    "http-call": 1
-  },
-  "infra/relay/stories/AccountDeletionAndTelemetry.story.ts": {
-    "axiom": 1
-  },
-  "infra/state-key/alchemy.run.ts": {
-    "upstream-repo": 1
   },
   "infra/task-cache/scripts/install-ci.ts": {
     "upstream-repo": 1,
@@ -398,9 +414,6 @@
   "packages/client-runtime/src/voice-input/stream.ts": {
     "http-call": 1
   },
-  "packages/client-runtime/stories/EnvironmentHttpAuth.story.ts": {
-    "http-call": 21
-  },
   "packages/contracts/src/environmentHttp.ts": {
     "upstream-repo": 1
   },
@@ -409,6 +422,9 @@
   },
   "packages/contracts/src/t3ProjectFile.ts": {
     "t3-hosts": 2
+  },
+  "packages/effect-acp/scripts/generate.ts": {
+    "http-call": 1
   },
   "packages/effect-codex-app-server/scripts/generate.ts": {
     "github-api": 2,
@@ -428,7 +444,7 @@
   },
   "packages/provider-core/src/server/maintenanceResolver.ts": {
     "npm-registry": 1,
-    "http-call": 1
+    "http-call": 2
   },
   "packages/provider-cursor/src/server/CursorSdkCatalog.ts": {
     "http-call": 1
@@ -437,16 +453,16 @@
     "http-call": 2
   },
   "packages/provider-cursor/src/server/apiKey.ts": {
-    "http-call": 1
+    "http-call": 2
   },
   "packages/provider-cursor/src/server/usageLimits.ts": {
-    "http-call": 1
+    "http-call": 2
   },
   "packages/provider-fx/src/server/maintenance.ts": {
-    "http-call": 1
+    "http-call": 2
   },
   "packages/provider-muse/src/server/maintenance.ts": {
-    "http-call": 1
+    "http-call": 2
   },
   "packages/provider-opencode/src/server/OpenCodeRuntime.ts": {
     "login-file": 1
@@ -459,7 +475,10 @@
   },
   "packages/provider-opencode/src/server/usageLimits.ts": {
     "login-file": 5,
-    "http-call": 1
+    "http-call": 2
+  },
+  "packages/provider-opencode/src/server/v2/usageLimits.ts": {
+    "http-call": 2
   },
   "packages/provider-opencode/src/server/versionProbe.ts": {
     "http-call": 1
@@ -513,6 +532,9 @@
     "http-call": 1
   },
   "packages/source-control-github/src/server/GitHubAppSignIn.ts": {
+    "http-call": 1
+  },
+  "packages/source-control-github/src/server/GitHubHttpClient.ts": {
     "http-call": 1
   },
   "packages/source-control-github/src/server/GitHubRequestPolicy.ts": {
@@ -595,16 +617,22 @@
     "google-storage": 2,
     "t3-hosts": 1
   },
+  "scripts/mobile-behavior/device.ts": {
+    "http-call": 1
+  },
   "scripts/mobile-behavior/environment.ts": {
     "http-call": 2
   },
   "scripts/mobile-behavior/pool.ts": {
     "http-call": 1
   },
+  "scripts/mobile-behavior/session.ts": {
+    "http-call": 1
+  },
   "scripts/mobile-native-client.ts": {
     "upstream-repo": 1,
     "login-file": 1,
-    "http-call": 5
+    "http-call": 9
   },
   "scripts/mobile-showcase-environment.ts": {
     "upstream-repo": 2
@@ -623,7 +651,7 @@
     "upstream-repo": 1
   },
   "scripts/scenarios/archive-lists-thread-archived-elsewhere.e2e.ts": {
-    "http-call": 1
+    "http-call": 2
   },
   "scripts/scenarios/attachment-paste-survives-thread-switch.e2e.ts": {
     "http-call": 2
@@ -634,8 +662,11 @@
   "scripts/scenarios/codex-login-after-missing-home.e2e.ts": {
     "login-file": 1
   },
-  "scripts/scenarios/long-pr-description-keeps-video-preview.e2e.ts": {
+  "scripts/scenarios/github-closing-pr-after-first-page.e2e.ts": {
     "http-call": 1
+  },
+  "scripts/scenarios/long-pr-description-keeps-video-preview.e2e.ts": {
+    "http-call": 2
   },
   "scripts/scenarios/padded-website-link-keeps-thread-url-label.e2e.ts": {
     "t3-hosts": 1
@@ -644,25 +675,25 @@
     "t3-hosts": 1
   },
   "scripts/scenarios/pr-video-url-inside-inline-code.e2e.ts": {
-    "http-call": 1
+    "http-call": 2
   },
   "scripts/scenarios/pull-request-line-link-finishes-after-reconnect.e2e.ts": {
     "http-call": 1
   },
   "scripts/scenarios/read-unencoded-delegated-thread.e2e.ts": {
-    "http-call": 1
+    "http-call": 2
   },
   "scripts/scenarios/slower-pull-request-reference-keeps-newer-selection.e2e.ts": {
-    "http-call": 1
+    "http-call": 2
   },
   "scripts/scenarios/t3.ts": {
-    "http-call": 1
+    "http-call": 3
   },
   "scripts/scenarios/thread-link-paste-after-list-code.e2e.ts": {
     "t3-hosts": 1
   },
   "scripts/scenarios/webhook-log-keeps-whole-emoji.e2e.ts": {
-    "http-call": 2
+    "http-call": 4
   },
   "scripts/smoke-cli-archive.ts": {
     "http-call": 1
