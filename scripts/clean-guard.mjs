@@ -32,6 +32,7 @@ const GATES = {
   SPEECH_CLEANUP_MODEL_DOWNLOAD_ENABLED: "false",
   GITHUB_STAR_PROMPT_ENABLED: "false",
   UPSTREAM_TASK_CACHE_ENABLED: "false",
+  STORE_PROMPTS_ENABLED: "false",
   RELEASE_REPOSITORY: '"ugudlado/juscode"',
 };
 
@@ -75,6 +76,8 @@ const PATCHES = {
   "apps/server/src/speech/cleanup/CleanupTagger.ts": 1,
   "apps/web/src/components/GitHubStarPrompt.tsx": 1,
   "vite.config.ts": 1,
+  "packages/client-runtime/src/appStore.ts": 2,
+  "apps/mobile/src/features/app-store/storeUpdate.ts": 1,
 };
 
 // File -> [call, the only form it may take]. These stop calls home whose URLs are built in code, out of the host
