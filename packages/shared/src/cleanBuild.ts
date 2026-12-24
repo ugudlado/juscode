@@ -41,6 +41,13 @@ export const DESKTOP_AUTO_UPDATE_ENABLED = false;
  */
 export const GITHUB_STAR_PROMPT_ENABLED = false;
 
+/**
+ * The mobile app's store prompts: an hourly check for a newer release (Google Play's in-app update
+ * API on Android, Apple's iTunes lookup on iOS) and the ask for a store rating. JusCode is in
+ * neither store, and each check tells the store the app is in use. Off, the app never asks.
+ */
+export const STORE_PROMPTS_ENABLED = false;
+
 /** Upstream's remote build cache (t3-task-cache.pinglabs.workers.dev), which gets build inputs. */
 export const UPSTREAM_TASK_CACHE_ENABLED = false;
 
