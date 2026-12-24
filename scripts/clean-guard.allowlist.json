@@ -246,7 +246,9 @@
     "http-call": 8
   },
   "apps/server/src/speech/LocalSpeechSynthesis.ts": {
-    "huggingface": 4
+    "upstream-org": 4,
+    "huggingface": 4,
+    "speech-runtime-fetch": 2
   },
   "apps/server/src/speech/OpenRouterSignIn.ts": {
     "http-call": 1
@@ -402,6 +404,9 @@
   "infra/task-cache/vendor/vite-plus-remote-cache-cloudflare/src/index.ts": {
     "http-call": 1
   },
+  "packages/audio-cpp/src/runtime.ts": {
+    "upstream-org": 3
+  },
   "packages/client-runtime/src/appStore.ts": {
     "http-call": 1
   },
@@ -518,6 +523,7 @@
   "packages/shared/src/cleanBuild.ts": {
     "posthog": 1,
     "ingest.t3.codes": 1,
+    "upstream-org": 1,
     "t3-hosts": 4
   },
   "packages/shared/src/cliRelease.ts": {
