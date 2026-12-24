@@ -1,3 +1,4 @@
+import { STORE_PROMPTS_ENABLED } from "@t3tools/shared/cleanBuild";
 import {
   createHourlyCheck,
   fetchAppStoreUpdate,
@@ -40,6 +41,8 @@ async function readStoreUpdate(): Promise<string | null> {
 }
 
 export function installStoreUpdateChecks(): () => void {
+  // juscode: no hourly Google Play or App Store lookup; JusCode is in neither store.
+  if (!STORE_PROMPTS_ENABLED) return () => {};
   const check = createHourlyCheck(async () => {
     appAtomRegistry.set(storeUpdateAtom, await readStoreUpdate());
   });
