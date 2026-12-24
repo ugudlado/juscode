@@ -468,7 +468,7 @@ export function resolveHostedPairingUrl(
   endpointUrl: string,
   credential: string,
   hostedAppUrl: string,
-: string | null {
+): string | null {
   // juscode: pair through your own server's /pair page, never upstream's hosted app.
   if (!UPSTREAM_HOSTED_APP_ENABLED) return null;
   if (new URL(endpointUrl).protocol !== "https:") {
