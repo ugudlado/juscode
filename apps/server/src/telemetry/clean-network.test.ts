@@ -1,5 +1,6 @@
 // juscode: proves T3 Connect, upstream's model manifest, CLI update checks, the speech cleanup
-// model download and the mobile store prompts stay off whatever is configured.
+// model download, the read-aloud runtime download and the mobile store prompts stay off whatever
+// is configured.
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { assert, describe, it } from "@effect/vitest";
 import * as ConfigProvider from "effect/ConfigProvider";
@@ -9,6 +10,7 @@ import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as Layer from "effect/Layer";
 import * as HttpClient from "effect/http/HttpClient";
 import * as HttpClientResponse from "effect/http/HttpClientResponse";
+import * as Stream from "effect/Stream";
 import { vi } from "vite-plus/test";
 import { ProviderDriverKind } from "@t3tools/contracts/providerInstance";
 import {
@@ -28,6 +30,8 @@ import * as ModelManifest from "../provider/ModelManifest.ts";
 import { relayUrlConfig } from "../cloud/publicConfig.ts";
 import * as AntigravityInstallation from "../provider/AntigravityInstallation.ts";
 import * as SpeechCleanupTagger from "../speech/cleanup/CleanupTagger.ts";
+import * as LocalSpeechSynthesis from "../speech/LocalSpeechSynthesis.ts";
+import * as SpeechModelStore from "../speech/SpeechModelStore.ts";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 
 const CLOUD_ENV = {
@@ -199,6 +203,53 @@ describe("juscode network gates", () => {
           Layer.provideMerge(NodeServices.layer),
         ),
       ),
+    );
+  });
+
+  it.effect("never downloads a new read-aloud runtime on playback", () => {
+    const downloads: Array<string> = [];
+    return Effect.gen(function* () {
+      const service = yield* LocalSpeechSynthesis.LocalSpeechSynthesis;
+      const { models } = yield* service.catalog;
+      assert.equal(
+        models.find((model) => model.id === "kokoro-82m")?.install?.state,
+        "downloadable",
+      );
+      const error = yield* service
+        .stream({ model: "kokoro-82m", text: "Hello", voice: "", speed: 1, language: "en" })
+        .pipe(Stream.runDrain, Effect.flip);
+      assert.equal(error.reason, "missing-model");
+      assert.deepEqual(downloads, []);
+    }).pipe(
+      Effect.provide(
+        LocalSpeechSynthesis.layer.pipe(
+          Layer.provide(
+            Layer.succeed(
+              SpeechModelStore.SpeechModelStore,
+              SpeechModelStore.SpeechModelStore.of({
+                // The voice's weights are installed; the runtime of the new release is not.
+                isReady: (file) => Effect.succeed(file.id !== "pingdotgg/audio.cpp"),
+                installedPath: (file) =>
+                  Effect.succeed(file.id === "pingdotgg/audio.cpp" ? undefined : "/models/x"),
+                download: (file) => Effect.sync(() => (downloads.push(file.filename), "/unused")),
+                link: () => Effect.succeed([]),
+                linkedFrom: () => Effect.undefined,
+                remove: () => Effect.void,
+              }),
+            ),
+          ),
+          Layer.provideMerge(ServerConfig.layerTest(process.cwd(), { prefix: "juscode-voice" })),
+          Layer.provideMerge(
+            Layer.succeed(
+              SecureRandom.SecureRandom,
+              SecureRandom.make((size) => new Uint8Array(size).fill(7)),
+            ),
+          ),
+          Layer.provideMerge(NodeServices.layer),
+        ),
+      ),
+      Effect.provideService(HostProcess.Platform, "darwin"),
+      Effect.provideService(HostProcess.Architecture, "arm64"),
     );
   });
 
