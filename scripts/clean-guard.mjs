@@ -33,6 +33,7 @@ const GATES = {
   GITHUB_STAR_PROMPT_ENABLED: "false",
   UPSTREAM_TASK_CACHE_ENABLED: "false",
   STORE_PROMPTS_ENABLED: "false",
+  SPEECH_RUNTIME_AUTO_DOWNLOAD_ENABLED: "false",
   RELEASE_REPOSITORY: '"ugudlado/juscode"',
 };
 
@@ -74,6 +75,7 @@ const PATCHES = {
   "apps/server/src/provider/AntigravityInstallation.ts": 1,
   "apps/server/src/provider/Drivers/AntigravityDriver.ts": 1,
   "apps/server/src/speech/cleanup/CleanupTagger.ts": 1,
+  "apps/server/src/speech/LocalSpeechSynthesis.ts": 2,
   "apps/web/src/components/GitHubStarPrompt.tsx": 1,
   "vite.config.ts": 1,
   "packages/client-runtime/src/appStore.ts": 2,
@@ -106,6 +108,8 @@ const SINKS = {
     /google\.com\/s2\/favicons|gstatic\.com\/faviconV2|icons\.duckduckgo\.com|favicone\.com/gi,
   "upstream-raw": /raw\.githubusercontent\.com\/pingdotgg/gi,
   "upstream-repo": /pingdotgg\/t3code/gi,
+  // Upstream's other repos (audio.cpp ships read-aloud's native runtime).
+  "upstream-org": /pingdotgg\/(?!t3code)[a-z0-9._-]+/gi,
   "login-file":
     /\.claude\.json|auth\.json|opencode\.db|credentials\.json|\.git-credentials|\.netrc|find-(?:generic|internet)-password|keytar/gi,
   // Hosts already accepted once still get a per-file count: a new call site to one needs a look.
@@ -114,6 +118,8 @@ const SINKS = {
   "google-storage": /storage\.googleapis\.com/gi,
   huggingface: /huggingface\.co/gi,
   "t3-hosts": /\bt3\.codes\b|\bt3\.sh\b/gi,
+  // A new caller of read-aloud's runtime fetch needs a look at SPEECH_RUNTIME_AUTO_DOWNLOAD_ENABLED.
+  "speech-runtime-fetch": /\bensureRuntime\(/g,
   // Requests whose URL is built in code carry no host literal; count the calls instead.
   "http-call":
     /\bHttpClientRequest\.(?:get|post|put|patch|del|head|options|make)\(|\b(?:HttpClient|client)\.(?:get|post|put|patch|del|head|execute)\(|\bfetch\(|\bnew (?:WebSocket|EventSource)\(|\.sendBeacon\(/g,
