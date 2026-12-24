@@ -60,8 +60,9 @@ Also gated off:
   callers and references to upstream's other `pingdotgg/` repos.
 - **Mobile store prompts**: upstream checks the App Store (iTunes lookup) or Google Play's in-app
   update API every hour for a newer release and asks for a store rating. JusCode is in neither
-  store; off, the app never asks (`STORE_PROMPTS_ENABLED`, `packages/client-runtime/src/appStore.ts`,
-  `apps/mobile/src/features/app-store/storeUpdate.ts`).
+  store; off, the app never asks, and Settings → About has no "Rate" row (`STORE_PROMPTS_ENABLED`,
+  `packages/client-runtime/src/appStore.ts`, `apps/mobile/src/features/app-store/storeUpdate.ts`,
+  the About screens of `apps/mobile` and `apps/mobile-nitro`).
 - **GitHub star prompt**: upstream asks GitHub, with your account, whether you starred
   `pingdotgg/t3code` after a few prompts, then shows a toast asking for a star. Off; the app never
   checks or asks (`GITHUB_STAR_PROMPT_ENABLED`, `apps/web/src/components/GitHubStarPrompt.tsx`).
