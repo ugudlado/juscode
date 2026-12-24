@@ -45,6 +45,11 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("juscode", (it) =
           Layer.mergeAll(
             Layer.succeed(HostProcess.Platform, "darwin"),
             Layer.succeed(HostProcess.Architecture, "arm64"),
+            // Upstream's tiers read the host environment: these ask for the most it sends.
+            Layer.succeed(HostProcess.Environment, {
+              T3CODE_TELEMETRY_ENABLED: "true",
+              T3CODE_TELEMETRY_TIER: "full",
+            }),
             Layer.succeed(HttpClient.HttpClient, client),
             ManagedPolicy.layerTest(),
           ),
@@ -53,10 +58,19 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("juscode", (it) =
 
       const queued = yield* Effect.gen(function* () {
         const analytics = yield* AnalyticsService.AnalyticsService;
+        yield* Effect.result(analytics.setTier({ tier: "full" }));
+        assert.equal((yield* analytics.status).effectiveTier, "off");
         const results: Array<boolean> = [];
         for (let index = 0; index < 25; index += 1) {
           results.push(yield* analytics.record("clean.test", { index }));
         }
+        results.push(
+          yield* analytics.recordError({
+            runtime: "server",
+            source: "clean.test",
+            errorTag: "Boom",
+          }),
+        );
         yield* analytics.recordOwners([{ source: "device", ownerId: "a".repeat(64) }], "client");
         yield* analytics.flush;
         return results;
