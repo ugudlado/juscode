@@ -236,7 +236,8 @@ export const make = Effect.gen(function* () {
   });
   const resolveStatus = (configuredTier: TelemetryTier | undefined): ServerTelemetryStatus => {
     // juscode: analytics is off for good; no setting can turn it on.
-    if (!ANALYTICS_ENABLED) return { effectiveTier: "off", configuredTier: "off", lockedBy: "environment" };
+    if (!ANALYTICS_ENABLED)
+      return { effectiveTier: "off", configuredTier: "off", lockedBy: "environment" };
     const status = resolveTelemetryStatus({ env: hostEnvironment, configuredTier, deniedByPolicy });
     // A cached PATH does not establish consent from the current login shell.
     return hostEnvironment.T3CODE_DESKTOP_SHELL_DISCOVERY_PENDING === "1" &&
