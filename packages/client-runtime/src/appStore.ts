@@ -1,4 +1,5 @@
 /* oxlint-disable effecttsgo/global-date, effecttsgo/global-fetch, effecttsgo/global-timers -- plain callbacks both mobile clients run outside an Effect runtime */
+import { STORE_PROMPTS_ENABLED } from "@t3tools/shared/cleanBuild";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 
@@ -72,6 +73,8 @@ export async function fetchAppStoreUpdate(device: {
   readonly appVersion: string;
   readonly osVersion: string;
 }): Promise<string | null> {
+  // juscode: never ask a store about the app; JusCode is in neither.
+  if (!STORE_PROMPTS_ENABLED) return null;
   const now = Date.now();
   // Apple caches each lookup URL for a day, so the hour is part of it.
   const response = await fetch(
@@ -145,6 +148,7 @@ export function createReviewPrompt(options: {
     },
     /** Returns a cancel for when the list is covered again before the ask. */
     threadListShown: (): (() => void) | undefined => {
+      if (!STORE_PROMPTS_ENABLED) return; // juscode: never ask for a store rating
       const history = options.load();
       if (!endedWell || !history) return;
       endedWell = false;

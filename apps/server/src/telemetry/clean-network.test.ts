@@ -1,5 +1,5 @@
-// juscode: proves T3 Connect, upstream's model manifest, CLI update checks and the speech cleanup
-// model download stay off whatever is configured.
+// juscode: proves T3 Connect, upstream's model manifest, CLI update checks, the speech cleanup
+// model download and the mobile store prompts stay off whatever is configured.
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { assert, describe, it } from "@effect/vitest";
 import * as ConfigProvider from "effect/ConfigProvider";
@@ -10,13 +10,17 @@ import * as Layer from "effect/Layer";
 import * as HttpClient from "effect/http/HttpClient";
 import * as HttpClientResponse from "effect/http/HttpClientResponse";
 import { vi } from "vite-plus/test";
-import { ProviderDriverKind } from "@t3tools/contracts";
+import { ProviderDriverKind } from "@t3tools/contracts/providerInstance";
 import {
   makeProviderMaintenanceCapabilities,
   resolveLatestProviderVersion,
 } from "@t3tools/provider-core/server/maintenanceResolver";
 import * as ProviderLatestVersions from "@t3tools/provider-core/server/ProviderLatestVersions";
 import { latestMuseVersion } from "../../../../packages/provider-muse/src/server/maintenance.ts";
+import {
+  createReviewPrompt,
+  fetchAppStoreUpdate,
+} from "../../../../packages/client-runtime/src/appStore.ts";
 
 import * as ServerConfig from "../config.ts";
 import * as ServerSettings from "../serverSettings.ts";
@@ -196,5 +200,42 @@ describe("juscode network gates", () => {
         ),
       ),
     );
+  });
+
+  it("never asks a store for a newer mobile release or for a rating", async () => {
+    const fetchSpy = vi.spyOn(globalThis, "fetch");
+    try {
+      const update = await fetchAppStoreUpdate({
+        bundleId: "com.ugudlado.juscode",
+        appVersion: "0.0.1",
+        osVersion: "18.0",
+      });
+      assert.isNull(update);
+      assert.equal(fetchSpy.mock.calls.length, 0);
+    } finally {
+      fetchSpy.mockRestore();
+    }
+
+    vi.useFakeTimers();
+    try {
+      let asked = 0;
+      const prompt = createReviewPrompt({
+        load: () => ({
+          startedAt: 0,
+          finishedRunIds: Array.from({ length: 20 }, (_, index) => `run-${index}`),
+          askedAt: null,
+        }),
+        save: () => undefined,
+        requestReview: async () => {
+          asked += 1;
+        },
+      });
+      prompt.threadShown({ runId: "run-new", status: "completed" });
+      prompt.threadListShown();
+      vi.advanceTimersByTime(60_000);
+      assert.equal(asked, 0);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
