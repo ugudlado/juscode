@@ -52,6 +52,16 @@ Also gated off:
 - **Speech cleanup model**: upstream downloads a 27 MB tagger from `github.com/anomalyco/hex` on the
   first English dictation, unasked. Off; dictation keeps the word-list filler removal
   (`SPEECH_CLEANUP_MODEL_DOWNLOAD_ENABLED`, `apps/server/src/speech/cleanup/CleanupTagger.ts`).
+- **Read-aloud runtime updates**: after an update bumps read-aloud's native runtime, upstream
+  downloads the new one and its eSpeak data from `github.com/pingdotgg/audio.cpp` on the first
+  playback, unasked. Off; an installed local voice shows as downloadable in Settings → Voice, and
+  downloading it there fetches the runtime (`SPEECH_RUNTIME_AUTO_DOWNLOAD_ENABLED`,
+  `apps/server/src/speech/LocalSpeechSynthesis.ts`). `clean-guard.mjs` counts `ensureRuntime(`
+  callers and references to upstream's other `pingdotgg/` repos.
+- **Mobile store prompts**: upstream checks the App Store (iTunes lookup) or Google Play's in-app
+  update API every hour for a newer release and asks for a store rating. JusCode is in neither
+  store; off, the app never asks (`STORE_PROMPTS_ENABLED`, `packages/client-runtime/src/appStore.ts`,
+  `apps/mobile/src/features/app-store/storeUpdate.ts`).
 - **GitHub star prompt**: upstream asks GitHub, with your account, whether you starred
   `pingdotgg/t3code` after a few prompts, then shows a toast asking for a star. Off; the app never
   checks or asks (`GITHUB_STAR_PROMPT_ENABLED`, `apps/web/src/components/GitHubStarPrompt.tsx`).
@@ -65,7 +75,8 @@ Also gated off:
 Still on: the agents and their own vendors (OpenAI, Anthropic, Google, Cursor, OpenCode and so on),
 provider usage lookups with your own sign-in, GitHub, GitLab and Linear, the npm registry when you
 install or update an agent CLI, the LiteLLM price table on GitHub for the Usage page, and things
-you start yourself (theme search on open-vsx, speech-model downloads from Hugging Face). Agent
+you start yourself (theme search on open-vsx, speech-model downloads from Hugging Face and
+read-aloud's runtime from `github.com/pingdotgg/audio.cpp`). Agent
 feedback reports (Settings > Maintenance, "When I ask" by default upstream) are saved locally
 only: they are sent through the analytics service, which is gated off.
 

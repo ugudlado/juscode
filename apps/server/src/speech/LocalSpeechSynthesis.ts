@@ -13,6 +13,7 @@ import {
   type AudioCppRuntime,
 } from "@t3tools/audio-cpp";
 import { cliArchiveTarCommand } from "@t3tools/shared/cliRelease";
+import { SPEECH_RUNTIME_AUTO_DOWNLOAD_ENABLED } from "@t3tools/shared/cleanBuild";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import * as Cause from "effect/Cause";
 import * as Context from "effect/Context";
@@ -1512,7 +1513,9 @@ const make = Effect.gen(function* () {
       store.isReady(file).pipe(Effect.map((fileReady) => !fileReady)),
     );
     // A runtime bump changes the library and eSpeak filenames, not the installed voices.
-    if (runtime && missing.every((file) => file === ESPEAK_DATA)) {
+    // juscode: off, playback fetches no runtime, so a voice that needs one shows as downloadable.
+    const usable = SPEECH_RUNTIME_AUTO_DOWNLOAD_ENABLED || (ready && missing.length === 0);
+    if (runtime && usable && missing.every((file) => file === ESPEAK_DATA)) {
       const linkedFrom = linked && (yield* store.linkedFrom(linked));
       return {
         state: "installed",
@@ -1663,6 +1666,8 @@ const make = Effect.gen(function* () {
     function* (modelId: string, espeak?: SpeechModelStore.ModelFile) {
       if (transfer?.fiber && transfer.modelId !== modelId) yield* Fiber.await(transfer.fiber);
       if ((yield* runtimeReady) && (!espeak || (yield* store.installedPath(espeak)))) return;
+      // juscode: off, playback never downloads a runtime; speak then fails as missing-model.
+      if (!SPEECH_RUNTIME_AUTO_DOWNLOAD_ENABLED) return;
       const exit = yield* Fiber.await(yield* reserve(modelId, true));
       if (Exit.isFailure(exit))
         return yield* new LocalSynthesisInstallFailed({ cause: Cause.squash(exit.cause) });

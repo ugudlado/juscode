@@ -33,6 +33,7 @@ describe("juscode gates", () => {
     assert.isFalse(CleanBuild.GITHUB_STAR_PROMPT_ENABLED);
     assert.isFalse(CleanBuild.UPSTREAM_TASK_CACHE_ENABLED);
     assert.isFalse(CleanBuild.STORE_PROMPTS_ENABLED);
+    assert.isFalse(CleanBuild.SPEECH_RUNTIME_AUTO_DOWNLOAD_ENABLED);
     assert.isFalse(
       CleanBuild.isAllowedRemoteImageUrl(
         "https://www.google.com/s2/favicons?domain=railway.com&sz=64",
