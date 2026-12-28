@@ -87,6 +87,9 @@
   "apps/mobile/src/features/threads/ThreadMarkdownImage.tsx": {
     "http-call": 1
   },
+  "apps/mobile/src/features/wrapped/wrappedWebBundle.generated.json": {
+    "http-call": 1
+  },
   "apps/mobile/src/lib/attachmentDocument.ts": {
     "http-call": 1
   },
@@ -220,7 +223,7 @@
     "login-file": 1
   },
   "apps/server/src/provider/Drivers/CodexDriver.ts": {
-    "login-file": 6
+    "login-file": 7
   },
   "apps/server/src/provider/Drivers/CodexHomeLayout.ts": {
     "login-file": 4
@@ -308,7 +311,7 @@
     "http-call": 2
   },
   "apps/web/src/components/files/FilePreviewPanel.tsx": {
-    "http-call": 2
+    "http-call": 1
   },
   "apps/web/src/components/files/FontViewer.tsx": {
     "http-call": 1
@@ -428,9 +431,6 @@
   "packages/client-runtime/src/preview/serverBrowserStream.ts": {
     "http-call": 2
   },
-  "packages/client-runtime/src/providerSettingsForm.ts": {
-    "login-file": 4
-  },
   "packages/client-runtime/src/state/server.ts": {
     "upstream-repo": 1
   },
@@ -445,9 +445,6 @@
   },
   "packages/contracts/src/server.ts": {
     "upstream-repo": 1
-  },
-  "packages/contracts/src/settings.ts": {
-    "login-file": 2
   },
   "packages/contracts/src/t3ProjectFile.ts": {
     "t3-hosts": 2
@@ -468,6 +465,9 @@
     "http-call": 2
   },
   "packages/provider-acp-registry/src/server/sessionPages.ts": {
+    "http-call": 1
+  },
+  "packages/provider-copilot/src/server/mcpSignIn.ts": {
     "http-call": 1
   },
   "packages/provider-core/src/server/maintenanceResolver.ts": {
@@ -614,7 +614,7 @@
     "t3-hosts": 4
   },
   "packages/tailscale/src/tailscale.ts": {
-    "http-call": 1
+    "http-call": 2
   },
   "packages/terminal-ghostty/src/runtime.ts": {
     "http-call": 1
