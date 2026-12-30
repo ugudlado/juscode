@@ -120,8 +120,8 @@ JusCode is rebased on upstream every week, and upstream edits this file often, s
 
 Where upstream's text and the fork disagree, the fork follows this section:
 
-- **CI:** upstream says "CI owns the full suite". The fork has no hosted CI (every workflow is disabled), so the full suite is yours to run locally before a push; see Rules.
-- **Worktrees:** upstream says to put `git worktree add` next to the current worktree. The fork follows the shared rule below: worktrees go inside the repo's own `.tmp/` folder (`git worktree add .tmp/<slug> -b <branch>`; `.tmp/` is git-ignored).
+- **CI:** upstream says "Leave repo-wide checks to CI unless asked". The fork has no hosted CI (every workflow is disabled), so the full suite is yours to run locally before a push; see Rules.
+- **Worktrees:** upstream says "Put extra worktrees next to this one". The fork follows the shared rule below: worktrees go inside the repo's own `.tmp/` folder (`git worktree add .tmp/<slug> -b <branch>`; `.tmp/` is git-ignored).
 
 ### Commands
 
@@ -137,7 +137,7 @@ Everything runs through `vp` (Vite+; it provides the pinned Node).
 ### Read before you change
 
 - **What it is for and its constraints:** [PRODUCT.md](PRODUCT.md).
-- **How it's built:** [docs/architecture.md](docs/architecture.md), then the matching page of `docs/internals/` (table above).
+- **How it's built:** [docs/architecture.md](docs/architecture.md), then the matching page of `docs/internals/` ([index](docs/README.md#internals)).
 - **Decisions, upkeep log and known gaps:** [docs/setup-notes.md](docs/setup-notes.md).
 - **The fork's gates, branding, sync and install:** [CLEAN.md](CLEAN.md); setup and ports: [docs/operations/00_development.md](docs/operations/00_development.md).
 
@@ -147,7 +147,7 @@ Everything runs through `vp` (Vite+; it provides the pinned Node).
 - **`gh` defaults to upstream** (the `upstream` remote). Pass `-R ugudlado/juscode` or run `gh repo set-default ugudlado/juscode` once per checkout.
 - **The weekly sync force-pushes `main`**; an older local `main` shows "ahead N, behind M". Check `git cherry -v origin/main main` and that nothing is uncommitted, then `git reset --hard origin/main`.
 - Keep edits to upstream files minimal (one or two lines per gate, `juscode:` comment, no edits to upstream tests) so weekly rebases stay small; fork notes go in `CLEAN.md`, not in upstream files, and never edit upstream's text in this file.
-- Never start a server against `~/.t3/userdata`, never kill by pattern, never set `VITE_HTTP_URL` / `VITE_WS_URL` (see "Dev servers and test data" above).
+- Never start a server against `~/.t3/userdata`, never kill by pattern, never set `VITE_HTTP_URL` / `VITE_WS_URL` (see "Protect the running app" and "Working locally" above).
 
 <!-- shared-rules:start v=2a2a7c56 (synced from Hawkeye skills/project-setup/agent-files/shared-rules.md; edit it there) -->
 
