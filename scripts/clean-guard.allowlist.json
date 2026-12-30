@@ -82,7 +82,7 @@
     "t3-hosts": 1
   },
   "apps/mobile/src/features/showcase/showcaseEnvironmentRows.ts": {
-    "t3-hosts": 4
+    "t3-hosts": 3
   },
   "apps/mobile/src/features/threads/ThreadMarkdownImage.tsx": {
     "http-call": 1
@@ -95,6 +95,9 @@
   },
   "apps/mobile/src/lib/attachmentDownload.ts": {
     "http-call": 1
+  },
+  "apps/mobile/src/lib/liveFetch.ts": {
+    "http-call": 2
   },
   "apps/server/package.json": {
     "upstream-repo": 1
@@ -373,7 +376,7 @@
   "apps/web/src/speech/browserVoiceInput.ts": {
     "http-call": 2
   },
-  "apps/web/src/speech/useEnvironmentSpeechInput.ts": {
+  "apps/web/src/speech/voiceInputSession.ts": {
     "http-call": 1
   },
   "apps/web/src/themeBackground.ts": {
