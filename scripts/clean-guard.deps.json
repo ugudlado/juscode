@@ -47,6 +47,7 @@
   "@generaltranslation/compiler",
   "@handy-computer/models",
   "@legendapp/list",
+  "@lezer/markdown",
   "@material/material-color-utilities",
   "@microsoft/copilot-sdk",
   "@muse-code/sdk",
