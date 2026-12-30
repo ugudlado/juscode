@@ -15,6 +15,8 @@ vi.mock("gt-react", async (importOriginal) => ({
 }));
 // oxlint-disable-next-line t3code/no-mock-soup-in-tests -- the text around the video is not under test.
 vi.mock("../ChatMarkdown", () => ({ default: () => null }));
+// MediaVideoPlayer compares the video origin with the page origin while rendering.
+vi.stubGlobal("window", { location: { origin: "http://localhost:3773" } });
 
 function renderBody(video: string) {
   return renderToStaticMarkup(
@@ -38,7 +40,7 @@ it("shows a video from a host the user did not allow as a link, not a player", (
 
 it("plays a video from an allowed host", () => {
   const html = renderBody("https://box.tail4397c5.ts.net/demo.mp4");
-  expect(html).toContain('<video src="https://box.tail4397c5.ts.net/demo.mp4"');
+  expect(html).toMatch(/<video [^>]*src="https:\/\/box\.tail4397c5\.ts\.net\/demo\.mp4"/);
 });
 
 it("shows a video another tailnet serves as a link", () => {
