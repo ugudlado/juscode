@@ -41,7 +41,7 @@ named in `{in.worktree}` (`path`, `branch`).
    `PATH="$PWD/node_modules/.bin:$PATH" MISE_AQUA_GITHUB_ATTESTATIONS=false mise x node@<engines.node> pnpm@<packageManager> -- pnpm install --frozen-lockfile`
    (versions from `package.json`) and run each of these the same way:
    - `pnpm exec vp run check` (format, lint and types; upstream dropped `typecheck` in #53461)
-   - `pnpm exec vp test run apps/server/src/telemetry/clean apps/server/src/telemetry/clean-network packages/shared/src/cleanBuild apps/web/src/components/settings/pairingUrls.juscode`
+   - `pnpm exec vp test run apps/server/src/telemetry/clean apps/server/src/telemetry/clean-network packages/shared/src/cleanBuild apps/web/src/components/settings/pairingUrls.juscode apps/web/src/components/pullRequest/PullRequestMarkdown.juscode apps/mobile/src/features/pull-requests/pullRequestMediaSource.juscode`
    - `node scripts/juscode-brand.mjs apply --strict`, then `node scripts/juscode-brand.mjs restore`.
      If apply fails, fix `scripts/juscode-brand.mjs` or `branding/juscode` (upstream moved an
      anchor, added a source folder to a translation catalog, or removed an asset). A failed

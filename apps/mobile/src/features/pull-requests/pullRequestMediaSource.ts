@@ -81,6 +81,9 @@ export async function resolvePullRequestImageUri(
   connected: boolean,
   refresh: (environmentId: EnvironmentId, resource: AssetResource) => Promise<string | null>,
 ): Promise<string> {
+  // juscode: the native renderer loads an image only from an allowed host.
+  if (!isPullRequestMediaAllowed(url, location?.host))
+    throw new Error("Pull request image is blocked");
   const source = pullRequestMediaSource(url, location);
   if (!("resource" in source) || !source.resource) return url;
   if (!connected) throw new Error("Pull request image is unavailable");

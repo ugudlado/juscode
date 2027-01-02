@@ -65,7 +65,7 @@ const PATCHES = {
   "packages/provider-core/src/server/maintenanceResolver.ts": 1,
   "packages/provider-muse/src/server/maintenance.ts": 1,
   "packages/client-runtime/src/work-log/toolPresentation.ts": 1,
-  "apps/mobile/src/features/pull-requests/pullRequestMediaSource.ts": 1,
+  "apps/mobile/src/features/pull-requests/pullRequestMediaSource.ts": 4,
   "scripts/install.ps1": 2,
   "apps/web/src/components/pullRequest/PullRequestMarkdown.tsx": 2,
   "apps/server/src/assets/AssetAccess.ts": 1,
