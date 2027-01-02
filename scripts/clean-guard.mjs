@@ -82,6 +82,8 @@ const PATCHES = {
   "apps/mobile/src/features/app-store/storeUpdate.ts": 1,
   "apps/mobile/src/features/settings/SettingsAboutRouteScreen.tsx": 1,
   "apps/mobile-nitro/src/features/settings/AboutScreens.tsx": 1,
+  "apps/web/src/components/desktopUpdate.logic.ts": 1,
+  "packages/client-runtime/src/appCommit.ts": 1,
 };
 
 // File -> [call, the only form it may take]. These stop calls home whose URLs are built in code, out of the host
