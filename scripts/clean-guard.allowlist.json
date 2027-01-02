@@ -226,7 +226,7 @@
     "login-file": 1
   },
   "apps/server/src/provider/Drivers/CodexDriver.ts": {
-    "login-file": 7
+    "login-file": 8
   },
   "apps/server/src/provider/Drivers/CodexHomeLayout.ts": {
     "login-file": 4
@@ -301,9 +301,6 @@
   "apps/web/src/components/chat/useComposerContextImport.ts": {
     "http-call": 1
   },
-  "apps/web/src/components/desktopUpdate.logic.ts": {
-    "upstream-repo": 1
-  },
   "apps/web/src/components/device/deviceFold.ts": {
     "http-call": 1
   },
@@ -363,6 +360,9 @@
   },
   "apps/web/src/components/workflows/WorkflowInbox.tsx": {
     "upstream-repo": 1
+  },
+  "apps/web/src/connection/zstdDecoder.ts": {
+    "http-call": 1
   },
   "apps/web/src/legalLinks.ts": {
     "t3-hosts": 1
@@ -559,6 +559,9 @@
   },
   "packages/shared/src/relayTracing.ts": {
     "axiom": 1
+  },
+  "packages/source-control-azure-devops/src/server/azureDevOpsMediaFetch.ts": {
+    "http-call": 1
   },
   "packages/source-control-bitbucket-data-center/src/server/BitbucketDataCenterApi.ts": {
     "http-call": 1
